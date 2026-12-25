@@ -2,7 +2,7 @@
 
 Database yang dipilih: **Supabase** (PostgreSQL). Dokumen ini masih rancangan. Belum ada project Supabase, dan aplikasi masih memakai data contoh.
 
-SQL lengkapnya ada di [rancangan.sql](rancangan.sql).
+SQL lengkapnya ada di [rancangan.sql](rancangan.sql). Cara memasangnya ada di [panduan-project.md](panduan-project.md).
 
 ## Tabel
 
@@ -53,6 +53,7 @@ Tanpa login, tidak ada data yang bisa dibaca.
 
 ## Aturan penting
 
+- Satu pengurus memegang semua RT, jadi setiap admin melihat semua wilayah.
 - Akun baru selalu menjadi warga. Peran petugas dan admin hanya diberikan lewat dashboard Supabase.
 - Mengubah alamat atau titik rumah membatalkan verifikasi.
 - Status "selesai" wajib punya foto, dan "bermasalah" wajib punya alasan.
@@ -73,4 +74,3 @@ Tanpa login, tidak ada data yang bisa dibaca.
 ## Keputusan yang masih terbuka
 
 1. **Pengirim kode.** WhatsApp di Supabase hanya didukung lewat Twilio dan Twilio Verify. Pengirim lain perlu dihubungkan sendiri lewat Send SMS Hook.
-2. **Lingkup admin.** Rancangan ini menganggap satu pengurus: setiap admin melihat semua wilayah. Kalau tiap RT harus terpisah, hak akses admin perlu ditambah.

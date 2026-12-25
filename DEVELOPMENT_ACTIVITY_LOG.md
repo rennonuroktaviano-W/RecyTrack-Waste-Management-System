@@ -183,3 +183,34 @@
 - Mengubah halaman masuk petugas menjadi nomor HP dan kode
 
 ---
+
+### Project: RecyTrack
+**Modul/Halaman:** Panduan project Supabase
+
+**Ringkasan:** Menetapkan lingkup admin untuk semua RT dan menulis panduan pemasangan. Project Supabase belum dibuat.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan panduan membuat project Supabase
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- [x] Menetapkan bahwa admin melihat semua wilayah; rancangan hak akses tidak berubah
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan panduan membuat project Supabase
+
+---
