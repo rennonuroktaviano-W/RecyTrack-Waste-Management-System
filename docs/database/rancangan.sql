@@ -1,4 +1,4 @@
--- RANCANGAN database RecyTrack untuk Supabase. Belum dijalankan di project mana pun.
+-- Database RecyTrack untuk Supabase. Jalankan sekali di project yang masih kosong.
 -- Penjelasan dan keputusan yang masih terbuka ada di README.md di folder ini.
 
 -- ---------------------------------------------------------------- Tipe data

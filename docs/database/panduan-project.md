@@ -31,6 +31,8 @@ where relnamespace = 'public'::regnamespace and relkind = 'r';
 
 Hasil yang benar: `tabel` 10 dan `terlindungi` 10.
 
+Lalu jalankan [uji-hak-akses.sql](uji-hak-akses.sql). Skrip itu sengaja berakhir dengan error supaya data ujinya dibatalkan. Hasil yang benar: `HASIL UJI: 38 lolos, 0 gagal`.
+
 ## 4. Ambil alamat dan kunci
 
 Buka **Connect** di project, lalu salin:

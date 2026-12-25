@@ -1,6 +1,6 @@
-# Rancangan database
+# Database
 
-Database yang dipilih: **Supabase** (PostgreSQL). Dokumen ini masih rancangan. Belum ada project Supabase, dan aplikasi masih memakai data contoh.
+Database yang dipilih: **Supabase** (PostgreSQL). Tabel dan hak akses sudah terpasang di project `recytrack` (Singapore) sejak 25 Desember 2026. Aplikasi belum disambungkan dan masih memakai data contoh.
 
 SQL lengkapnya ada di [rancangan.sql](rancangan.sql). Cara memasangnya ada di [panduan-project.md](panduan-project.md).
 
@@ -62,7 +62,7 @@ Tanpa login, tidak ada data yang bisa dibaca.
 
 ## Pengujian
 
-99 pengecekan boleh dan ditolak untuk warga, petugas, admin, server, dan pengunjung tanpa login sudah lolos di PostgreSQL sementara (PGlite), dengan bagian Auth dan Storage ditiru. Pengujian perlu diulang di Supabase sebelum dipakai.
+99 pengecekan boleh dan ditolak untuk warga, petugas, admin, server, dan pengunjung tanpa login sudah lolos di PostgreSQL sementara (PGlite), dengan bagian Auth dan Storage ditiru. Setelah itu 38 pengecekan inti lolos di project Supabase lewat [uji-hak-akses.sql](uji-hak-akses.sql). Jalankan lagi setiap kali tabel atau hak akses berubah.
 
 ## Yang belum termasuk
 

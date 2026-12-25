@@ -9,7 +9,7 @@ Layanan angkut sampah rumah tangga. Warga mendaftarkan titik rumah dan membayar 
 | Aplikasi Warga | Flutter | Semua layar sudah ada, memakai data contoh |
 | Aplikasi Petugas | Flutter | Semua layar sudah ada, memakai data contoh |
 | Web Admin | Next.js | Semua halaman sudah ada, memakai data contoh |
-| Backend dan database | Supabase | [Rancangan](docs/database/README.md) sudah ada, belum disambungkan |
+| Backend dan database | Supabase | [Tabel dan hak akses](docs/database/README.md) sudah terpasang, aplikasi belum disambungkan |
 
 ## Struktur
 

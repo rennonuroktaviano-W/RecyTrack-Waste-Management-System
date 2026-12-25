@@ -23,7 +23,7 @@
 
 ## Database
 
-Supabase. Rancangan tabel dan hak akses ada di [database/README.md](database/README.md).
+Supabase. Tabel dan hak akses dijelaskan di [database/README.md](database/README.md).
 
 ## Belum ditentukan
 

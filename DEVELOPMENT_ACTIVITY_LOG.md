@@ -214,3 +214,36 @@
 - Menambahkan panduan membuat project Supabase
 
 ---
+
+### Project: RecyTrack
+**Modul/Halaman:** Pemasangan database Supabase
+
+**Ringkasan:** Memasang tabel dan hak akses di project Supabase `recytrack`. Aplikasi belum disambungkan.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan skrip uji hak akses yang membatalkan data ujinya sendiri
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- [x] Memasang 10 tabel dengan perlindungan per baris dan bucket privat untuk foto bukti
+- [x] Menguji 38 pengecekan hak akses di Supabase, semuanya lolos
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan skrip uji hak akses database
+- Mencatat pemasangan database di Supabase
+
+---
