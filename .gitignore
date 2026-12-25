@@ -1,0 +1,21 @@
+# Aturan kerja lokal, tidak boleh ikut ke GitHub
+/Aturan AGENT/
+Aturan Github.txt
+Prompt Explore AI*
+development_activity_checklist.*
+aturan_github.md
+
+# Rahasia dan konfigurasi lokal
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+
+# Editor dan sistem
+.idea/
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db
