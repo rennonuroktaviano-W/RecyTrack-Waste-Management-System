@@ -317,3 +317,39 @@
 - Menyambungkan aplikasi Warga ke Supabase
 
 ---
+
+### Project: RecyTrack
+**Modul/Halaman:** Aplikasi Petugas tersambung ke Supabase
+
+**Ringkasan:** Mengganti data contoh Petugas dengan rute dan foto bukti dari Supabase. Diuji dengan tiruan Supabase lokal; kamera dan lokasi belum diuji di HP asli.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan kamera untuk foto bukti
+- [x] Menambahkan petunjuk jalan ke aplikasi peta
+- [x] Menambahkan tombol posisi petugas di peta
+
+#### UI Update
+- [x] Mengganti peta gambar dengan OpenStreetMap
+- [x] Menampilkan keterangan saat tidak ada rute
+- [x] Menghapus pengaturan suara dan getar yang belum berfungsi
+
+#### Logic Update
+- [x] Mengurutkan rute menurut urutan admin lalu nomor rumah
+- [x] Tetap di rumah yang sama jika pengiriman gagal
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menyambungkan rute, laporan masalah, foto bukti, dan profil petugas
+
+**Commit terkait:**
+- Menyambungkan aplikasi Petugas ke Supabase
+
+---

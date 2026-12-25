@@ -1,37 +1,28 @@
+import 'package:latlong2/latlong.dart';
+
+/// Namanya sama dengan nilai status di database.
 enum StopStatus { pending, done, problem }
 
 class PickupStop {
   const PickupStop({
+    required this.id,
     required this.address,
+    required this.landmark,
     required this.resident,
-    required this.x,
-    required this.road,
-    required this.isAboveRoad,
+    required this.area,
+    required this.point,
     this.status = StopStatus.pending,
     this.problem,
   });
 
+  final String id;
   final String address;
+  final String landmark;
   final String resident;
-
-  /// Posisi mendatar pada peta, pecahan 0 sampai 1.
-  final double x;
-
-  /// Urutan jalan mendatar tempat rumah berada, mulai dari 0.
-  final int road;
-  final bool isAboveRoad;
+  final String area;
+  final LatLng point;
   final StopStatus status;
   final String? problem;
-
-  PickupStop withStatus(StopStatus status, {String? problem}) => PickupStop(
-    address: address,
-    resident: resident,
-    x: x,
-    road: road,
-    isAboveRoad: isAboveRoad,
-    status: status,
-    problem: problem,
-  );
 }
 
 class WorkArea {
@@ -42,38 +33,44 @@ class WorkArea {
 }
 
 class Officer {
-  const Officer({required this.name, required this.id, required this.areas});
+  const Officer({required this.name, required this.areas, this.code});
 
   final String name;
-  final String id;
+  final String? code;
   final List<WorkArea> areas;
 }
 
-enum OfficerNoticeTarget { stop, list, profile }
-
 class OfficerNotice {
   const OfficerNotice({
+    required this.id,
     required this.title,
     required this.body,
     required this.when,
-    required this.target,
-    this.stopIndex,
+    this.stopId,
     this.isRead = false,
   });
 
+  final String id;
   final String title;
   final String body;
   final String when;
-  final OfficerNoticeTarget target;
-  final int? stopIndex;
-  final bool isRead;
 
-  OfficerNotice markRead() => OfficerNotice(
-    title: title,
-    body: body,
-    when: when,
-    target: target,
-    stopIndex: stopIndex,
-    isRead: true,
-  );
+  /// Rumah yang dibuka saat notifikasi diketuk.
+  final String? stopId;
+  final bool isRead;
+}
+
+/// Semua data yang dibutuhkan layar Petugas.
+class OfficerData {
+  const OfficerData({
+    required this.officer,
+    this.stops = const [],
+    this.notices = const [],
+  });
+
+  final Officer officer;
+
+  /// Sudah diurutkan sesuai rute.
+  final List<PickupStop> stops;
+  final List<OfficerNotice> notices;
 }

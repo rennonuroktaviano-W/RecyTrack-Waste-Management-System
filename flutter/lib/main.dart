@@ -3,8 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
 import 'features/officer/officer_controller.dart';
-import 'services/sample_officer_repository.dart';
+import 'services/camera.dart';
 import 'services/supabase_auth_service.dart';
+import 'services/supabase_officer_repository.dart';
 import 'services/supabase_resident_repository.dart';
 import 'shared/resident_controller.dart';
 
@@ -27,7 +28,8 @@ Future<void> main() async {
         now: DateTime.now,
       ),
       officer: OfficerController(
-        repository: const SampleOfficerRepository(),
+        repository: SupabaseOfficerRepository(client),
+        takePhoto: takePhoto,
         now: DateTime.now,
       ),
     ),

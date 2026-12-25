@@ -24,8 +24,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Kamera dipakai untuk foto bukti pengangkutan.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Lokasi dipakai untuk menandai titik rumah di peta.</string>
+	<string>Lokasi dipakai untuk menandai titik rumah dan posisi petugas di peta.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

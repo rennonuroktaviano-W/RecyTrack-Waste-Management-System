@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/app_failure.dart';
 import '../core/auth_scope.dart';
 import '../core/resident_scope.dart';
+import '../features/officer/officer_scope.dart';
 import '../services/auth_service.dart';
 import '../shared/widgets/illustration.dart';
 import 'routes.dart';
@@ -38,12 +39,14 @@ class _StartPageState extends State<StartPage> {
   Future<String> _findRoute() async {
     final auth = AuthScope.read(context);
     final resident = ResidentScope.read(context);
+    final officer = OfficerScope.read(context);
     if (!auth.isSignedIn) return AppRoutes.login;
     switch (await auth.loadRole()) {
       case UserRole.resident:
         await resident.start();
         return resident.hasHome ? AppRoutes.home : AppRoutes.register;
       case UserRole.officer:
+        await officer.start();
         return AppRoutes.officerRoute;
       case UserRole.admin:
         throw const AppFailure('Akun pengurus dipakai di Web Admin.');

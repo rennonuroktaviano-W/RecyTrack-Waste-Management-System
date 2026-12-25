@@ -1,6 +1,6 @@
 # Database
 
-Database yang dipilih: **Supabase** (PostgreSQL). Tabel dan hak akses sudah terpasang di project `recytrack` (Singapore) sejak 25 Desember 2026. Web Admin dan aplikasi Warga sudah tersambung. Aplikasi Petugas masih memakai data contoh.
+Database yang dipilih: **Supabase** (PostgreSQL). Tabel dan hak akses sudah terpasang di project `recytrack` (Singapore) sejak 25 Desember 2026. Ketiga aplikasi sudah tersambung.
 
 SQL lengkapnya ada di [rancangan.sql](rancangan.sql). Cara memasangnya ada di [panduan-project.md](panduan-project.md).
 

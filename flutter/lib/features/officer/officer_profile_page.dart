@@ -6,7 +6,6 @@ import '../../core/auth_scope.dart';
 import '../../shared/run_action.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
-import 'officer_controller.dart';
 import 'officer_scope.dart';
 
 class OfficerProfilePage extends StatelessWidget {
@@ -56,45 +55,31 @@ class OfficerProfilePage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(officer.name, style: text.headlineLarge),
-                          Text(officer.id, style: text.titleSmall),
+                          if (officer.code case final code?)
+                            Text(code, style: text.titleSmall),
                         ],
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 18),
-                Row(
-                  spacing: 12,
-                  children: [
-                    for (final (index, area) in officer.areas.indexed)
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: index.isEven
-                                ? AppColors.yellow
-                                : AppColors.green,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(area.name, style: text.headlineSmall),
-                              Text(area.days, style: text.titleSmall),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 22),
-                Text('Pengaturan', style: text.headlineSmall),
-                for (final setting in OfficerSetting.values)
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(setting.label),
-                    value: controller.settings.contains(setting),
-                    onChanged: (_) => controller.toggleSetting(setting),
+                if (officer.areas.isEmpty)
+                  const Text('Belum ada wilayah. Hubungi pengurus.'),
+                for (final (index, area) in officer.areas.indexed)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: index.isEven ? AppColors.yellow : AppColors.green,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(area.name, style: text.headlineSmall),
+                        Text(area.days, style: text.titleSmall),
+                      ],
+                    ),
                   ),
                 const SizedBox(height: 22),
                 OutlinedButton.icon(

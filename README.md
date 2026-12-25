@@ -7,9 +7,9 @@ Layanan angkut sampah rumah tangga. Warga mendaftarkan titik rumah dan membayar 
 | Bagian | Teknologi | Status |
 |---|---|---|
 | Aplikasi Warga | Flutter | Tersambung ke Supabase |
-| Aplikasi Petugas | Flutter | Semua layar sudah ada, memakai data contoh |
+| Aplikasi Petugas | Flutter | Tersambung ke Supabase |
 | Web Admin | Next.js | Tersambung ke Supabase |
-| Backend dan database | Supabase | [Tabel dan hak akses](docs/database/README.md) sudah terpasang, Web Admin dan Warga tersambung |
+| Backend dan database | Supabase | [Tabel dan hak akses](docs/database/README.md) sudah terpasang, ketiga aplikasi tersambung |
 
 ## Struktur
 
@@ -19,7 +19,7 @@ flutter/   Aplikasi Warga dan Petugas
 docs/      Dokumentasi
 ```
 
-Aplikasi Petugas masih memakai data contoh.
+Ketiganya memakai data yang sama, jadi perubahan di satu aplikasi muncul di aplikasi lain dalam 20 sampai 30 detik.
 
 ## Menjalankan Web Admin
 

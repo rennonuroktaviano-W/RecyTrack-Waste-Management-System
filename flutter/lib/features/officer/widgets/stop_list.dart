@@ -39,7 +39,7 @@ class StopList extends StatelessWidget {
               },
             ),
           ),
-          onTap: () => controller.select(index),
+          onTap: () => controller.select(stop),
         );
       },
     );

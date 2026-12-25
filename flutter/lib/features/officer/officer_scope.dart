@@ -11,4 +11,8 @@ class OfficerScope extends InheritedNotifier<OfficerController> {
 
   static OfficerController of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<OfficerScope>()!.notifier!;
+
+  /// Untuk callback dan initState: tidak ikut membangun ulang widget.
+  static OfficerController read(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<OfficerScope>()!.notifier!;
 }

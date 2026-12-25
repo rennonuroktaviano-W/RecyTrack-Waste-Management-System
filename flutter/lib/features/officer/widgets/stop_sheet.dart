@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme.dart';
 import '../../../shared/models/officer_models.dart';
+import '../../../core/app_failure.dart';
+import '../../../shared/run_action.dart';
 import '../../../shared/widgets/illustration.dart';
 import '../officer_controller.dart';
 
@@ -34,11 +38,11 @@ class StopSheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             spacing: 12,
-            children: switch (controller.step) {
-              OfficerStep.detail => _detail(text),
-              OfficerStep.photo => _photo(text),
-              OfficerStep.problem => _problem(text),
-              OfficerStep.finished => _finished(text),
+            children: switch ((controller.step, controller.selected)) {
+              (OfficerStep.finished, _) || (_, null) => _finished(text),
+              (OfficerStep.detail, final stop?) => _detail(context, text, stop),
+              (OfficerStep.photo, final stop?) => _photo(context, text, stop),
+              (OfficerStep.problem, _) => _problem(context, text),
             },
           ),
         ),
@@ -46,8 +50,21 @@ class StopSheet extends StatelessWidget {
     );
   }
 
-  List<Widget> _detail(TextTheme text) {
-    final stop = controller.selected;
+  VoidCallback? _action(BuildContext context, Future<void> Function() action) =>
+      controller.isBusy ? null : () => runAction(context, action);
+
+  /// Membuka aplikasi peta di HP untuk petunjuk jalan.
+  static Future<void> _openDirections(LatLng point) async {
+    final url = Uri.https('www.google.com', '/maps/dir/', {
+      'api': '1',
+      'destination': '${point.latitude},${point.longitude}',
+    });
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+      throw const AppFailure('Aplikasi peta tidak bisa dibuka.');
+    }
+  }
+
+  List<Widget> _detail(BuildContext context, TextTheme text, PickupStop stop) {
     return [
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,11 +76,22 @@ class StopSheet extends StatelessWidget {
           }, style: text.titleSmall),
           Text(stop.address, style: text.headlineLarge),
           Text(
-            '${stop.resident}. ${stop.problem ?? 'Sampah di depan pagar'}',
+            [
+              stop.resident,
+              if (stop.landmark.isNotEmpty) stop.landmark,
+              ?stop.problem,
+            ].join('. '),
             style: text.bodyLarge,
           ),
         ],
       ),
+      if (stop.status != StopStatus.done)
+        OutlinedButton.icon(
+          onPressed: () =>
+              runAction(context, () => _openDirections(stop.point)),
+          icon: const Icon(Icons.directions_outlined),
+          label: const Text('Petunjuk jalan'),
+        ),
       if (stop.status == StopStatus.pending) ...[
         FilledButton.icon(
           style: _bigGreen,
@@ -82,7 +110,7 @@ class StopSheet extends StatelessWidget {
               backgroundColor: AppColors.yellow,
               foregroundColor: AppColors.ink,
             ),
-            onPressed: controller.reopenSelected,
+            onPressed: _action(context, controller.reopenSelected),
             child: const Text('Angkut sekarang'),
           ),
         FilledButton(
@@ -93,39 +121,37 @@ class StopSheet extends StatelessWidget {
     ];
   }
 
-  List<Widget> _photo(TextTheme text) => [
-    Text(
-      'Foto bukti, ${controller.selected.address}',
-      style: text.headlineSmall,
-    ),
-    ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: SizedBox(
-        height: 180,
-        child: Illustration.pickupProof.image(
-          fit: BoxFit.cover,
-          label: 'Contoh foto: kantong sampah di depan pagar',
+  List<Widget> _photo(BuildContext context, TextTheme text, PickupStop stop) =>
+      [
+        Text('Foto bukti, ${stop.address}', style: text.headlineSmall),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: SizedBox(
+            height: 180,
+            child: Illustration.pickupProof.image(
+              fit: BoxFit.cover,
+              label: 'Contoh foto: kantong sampah di depan pagar',
+            ),
+          ),
         ),
-      ),
-    ),
-    FilledButton.icon(
-      style: _bigGreen,
-      onPressed: controller.completeSelected,
-      icon: const Icon(Icons.photo_camera_outlined),
-      label: const Text('Ambil dan kirim'),
-    ),
-    Text(
-      'Mode contoh: kamera belum dipakai.',
-      textAlign: TextAlign.center,
-      style: text.bodyMedium!.copyWith(color: AppColors.muted),
-    ),
-    TextButton(
-      onPressed: () => controller.openStep(OfficerStep.detail),
-      child: const Text('Batal'),
-    ),
-  ];
+        FilledButton.icon(
+          style: _bigGreen,
+          onPressed: _action(context, controller.completeSelected),
+          icon: const Icon(Icons.photo_camera_outlined),
+          label: Text(controller.isBusy ? 'Mengirim...' : 'Ambil dan kirim'),
+        ),
+        Text(
+          'Pastikan kantong sampah dan pagar rumah terlihat.',
+          textAlign: TextAlign.center,
+          style: text.bodyMedium!.copyWith(color: AppColors.muted),
+        ),
+        TextButton(
+          onPressed: () => controller.openStep(OfficerStep.detail),
+          child: const Text('Batal'),
+        ),
+      ];
 
-  List<Widget> _problem(TextTheme text) {
+  List<Widget> _problem(BuildContext context, TextTheme text) {
     const colors = [
       AppColors.pink,
       AppColors.yellow,
@@ -142,7 +168,7 @@ class StopSheet extends StatelessWidget {
             backgroundColor: colors[index % colors.length],
             foregroundColor: AppColors.ink,
           ),
-          onPressed: () => controller.reportProblem(problem),
+          onPressed: _action(context, () => controller.reportProblem(problem)),
           child: Text(problem),
         ),
       TextButton(
@@ -157,7 +183,17 @@ class StopSheet extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Illustration.truck.image(width: 170),
     ),
-    Text('Rute hari ini selesai', style: text.headlineLarge),
-    Text('Semua rumah sudah ditangani.', style: text.bodyLarge),
+    Text(
+      controller.stops.isEmpty
+          ? 'Tidak ada rute hari ini'
+          : 'Rute hari ini selesai',
+      style: text.headlineLarge,
+    ),
+    Text(
+      controller.stops.isEmpty
+          ? 'Rumah muncul di sini pada hari angkut.'
+          : 'Semua rumah sudah ditangani.',
+      style: text.bodyLarge,
+    ),
   ];
 }

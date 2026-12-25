@@ -4,6 +4,7 @@ import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/formatters.dart';
 import '../../shared/models/officer_models.dart';
+import '../../shared/widgets/auto_refresh.dart';
 import '../../shared/widgets/color_header.dart';
 import 'officer_controller.dart';
 import 'officer_scope.dart';
@@ -17,30 +18,35 @@ class OfficerRoutePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = OfficerScope.of(context);
-    return Scaffold(
-      backgroundColor: controller.showList ? Colors.white : AppColors.mapGround,
-      body: Column(
-        children: [
-          _ProgressHeader(controller: controller),
-          if (controller.showList)
-            Expanded(child: StopList(controller: controller))
-          else
-            Expanded(
-              child: LayoutBuilder(
-                builder: (_, constraints) => Column(
-                  children: [
-                    Expanded(child: RouteMap(controller: controller)),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: constraints.maxHeight * 0.75,
+    return AutoRefresh(
+      onRefresh: controller.refresh,
+      child: Scaffold(
+        backgroundColor: controller.showList
+            ? Colors.white
+            : AppColors.mapGround,
+        body: Column(
+          children: [
+            _ProgressHeader(controller: controller),
+            if (controller.showList)
+              Expanded(child: StopList(controller: controller))
+            else
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (_, constraints) => Column(
+                    children: [
+                      Expanded(child: RouteMap(controller: controller)),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: constraints.maxHeight * 0.75,
+                        ),
+                        child: StopSheet(controller: controller),
                       ),
-                      child: StopSheet(controller: controller),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -73,8 +79,10 @@ class _ProgressHeader extends StatelessWidget {
                       style: text.headlineSmall,
                     ),
                     Text(
-                      '${controller.officer.areas.first.name}, '
-                      '${formatDayDate(controller.now())}',
+                      [
+                        ...{for (final stop in controller.stops) stop.area},
+                        formatDayDate(controller.now()),
+                      ].join(', '),
                       style: text.titleSmall,
                     ),
                   ],

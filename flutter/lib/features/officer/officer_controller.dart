@@ -5,21 +5,17 @@ import '../../shared/models/officer_models.dart';
 
 enum OfficerStep { detail, photo, problem, finished }
 
-enum OfficerSetting {
-  sound('Suara notifikasi'),
-  vibration('Getar saat ada pesan');
-
-  const OfficerSetting(this.label);
-
-  final String label;
-}
-
 class OfficerController extends ChangeNotifier {
-  OfficerController({required this.repository, required this.now}) {
-    _load();
-  }
+  OfficerController({
+    required this.repository,
+    required this.takePhoto,
+    required this.now,
+  });
 
   final OfficerRepository repository;
+
+  /// Null jika petugas membatalkan kamera.
+  final Future<Uint8List?> Function() takePhoto;
   final DateTime Function() now;
 
   static const problems = [
@@ -29,53 +25,78 @@ class OfficerController extends ChangeNotifier {
     'Alamat tidak ketemu',
   ];
 
-  late Officer officer;
-  late List<String> roads;
-  late List<PickupStop> stops;
-  late List<OfficerNotice> notices;
-  late int selectedIndex;
-  late OfficerStep step;
-  late bool showList;
-  late Set<OfficerSetting> settings;
+  OfficerData _data = const OfficerData(
+    officer: Officer(name: '', areas: []),
+  );
+  String? _selectedId;
+  OfficerStep step = OfficerStep.finished;
+  bool showList = false;
+  bool isBusy = false;
 
-  void _load() {
-    officer = repository.loadOfficer();
-    roads = repository.loadRoads();
-    stops = repository.loadStops();
-    notices = repository.loadNotices();
-    selectedIndex = 0;
-    step = OfficerStep.detail;
-    showList = false;
-    settings = OfficerSetting.values.toSet();
-    _selectNext();
-  }
+  Officer get officer => _data.officer;
+  List<PickupStop> get stops => _data.stops;
+  List<OfficerNotice> get notices => _data.notices;
 
-  PickupStop get selected => stops[selectedIndex];
+  /// Null jika rute kosong atau sudah selesai.
+  PickupStop? get selected => step == OfficerStep.finished
+      ? null
+      : stops.where((stop) => stop.id == _selectedId).firstOrNull;
 
   int get handledCount =>
       stops.where((stop) => stop.status != StopStatus.pending).length;
 
   int get unreadCount => notices.where((notice) => !notice.isRead).length;
 
-  void _selectNext() {
-    final next = stops.indexWhere((stop) => stop.status == StopStatus.pending);
-    if (next < 0) {
-      step = OfficerStep.finished;
-    } else {
-      selectedIndex = next;
-      step = OfficerStep.detail;
+  /// Memulai sesi baru setelah masuk.
+  Future<void> start() async {
+    _data = await repository.load();
+    showList = false;
+    _selectNext();
+    notifyListeners();
+  }
+
+  /// Memuat ulang tanpa memindahkan rumah yang sedang dibuka.
+  Future<void> refresh() async {
+    if (isBusy) return;
+    final data = await repository.load();
+    if (isBusy) return;
+    _data = data;
+    final isRouteChanged =
+        step != OfficerStep.finished && selected == null ||
+        step == OfficerStep.finished && handledCount < stops.length;
+    if (isRouteChanged) _selectNext();
+    notifyListeners();
+  }
+
+  /// Ketukan kedua diabaikan selama yang pertama belum selesai.
+  Future<void> _change(
+    Future<void> Function() action, {
+    required VoidCallback onDone,
+  }) async {
+    if (isBusy) return;
+    isBusy = true;
+    notifyListeners();
+    try {
+      await action();
+      _data = await repository.load();
+      onDone();
+    } finally {
+      isBusy = false;
+      notifyListeners();
     }
   }
 
-  void _update(PickupStop stop) {
-    stops = [
-      for (final (index, item) in stops.indexed)
-        index == selectedIndex ? stop : item,
-    ];
+  void _selectNext() {
+    final next = stops
+        .where((stop) => stop.status == StopStatus.pending)
+        .firstOrNull;
+    _selectedId = next?.id;
+    step = next == null ? OfficerStep.finished : OfficerStep.detail;
   }
 
-  void select(int index) {
-    selectedIndex = index;
+  void select(PickupStop stop) {
+    if (isBusy) return;
+    _selectedId = stop.id;
     step = OfficerStep.detail;
     showList = false;
     notifyListeners();
@@ -96,57 +117,38 @@ class OfficerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void completeSelected() {
-    _update(selected.withStatus(StopStatus.done));
-    _selectNext();
-    notifyListeners();
+  Future<void> completeSelected() async {
+    final stop = selected!;
+    final photo = await takePhoto();
+    if (photo == null) return;
+    await _change(
+      () => repository.complete(stop.id, photo),
+      onDone: _selectNext,
+    );
   }
 
-  void reportProblem(String problem) {
-    _update(selected.withStatus(StopStatus.problem, problem: problem));
-    _selectNext();
-    notifyListeners();
+  Future<void> reportProblem(String problem) => _change(
+    () => repository.reportProblem(selected!.id, problem),
+    onDone: _selectNext,
+  );
+
+  Future<void> reopenSelected() => _change(
+    () => repository.reopen(selected!.id),
+    onDone: () => step = OfficerStep.detail,
+  );
+
+  Future<void> openNotice(OfficerNotice notice) async {
+    final stop = stops.where((stop) => stop.id == notice.stopId).firstOrNull;
+    if (stop != null) select(stop);
+    if (notice.isRead) return;
+    await _markRead([notice]);
   }
 
-  /// Rumah bermasalah yang sekarang sudah bisa diangkut.
-  void reopenSelected() {
-    _update(selected.withStatus(StopStatus.pending));
-    step = OfficerStep.detail;
-    notifyListeners();
-  }
+  Future<void> markAllRead() =>
+      _markRead(notices.where((notice) => !notice.isRead));
 
-  void openNotice(OfficerNotice notice) {
-    notices = [
-      for (final item in notices)
-        identical(item, notice) ? item.markRead() : item,
-    ];
-    switch (notice.target) {
-      case OfficerNoticeTarget.stop:
-        selectedIndex = notice.stopIndex!;
-        step = OfficerStep.detail;
-        showList = false;
-      case OfficerNoticeTarget.list:
-        showList = true;
-      case OfficerNoticeTarget.profile:
-        break;
-    }
-    notifyListeners();
-  }
-
-  void markAllRead() {
-    notices = [for (final notice in notices) notice.markRead()];
-    notifyListeners();
-  }
-
-  void toggleSetting(OfficerSetting setting) {
-    settings = settings.contains(setting)
-        ? settings.difference({setting})
-        : {...settings, setting};
-    notifyListeners();
-  }
-
-  void signOut() {
-    _load();
-    notifyListeners();
-  }
+  Future<void> _markRead(Iterable<OfficerNotice> items) => _change(
+    () => repository.markNoticesRead([for (final item in items) item.id]),
+    onDone: () {},
+  );
 }

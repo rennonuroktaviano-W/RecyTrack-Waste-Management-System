@@ -1,6 +1,6 @@
 # RecyTrack Mobile
 
-Aplikasi Flutter untuk Warga dan Petugas. Warga sudah tersambung ke Supabase, sedangkan rute Petugas masih data contoh.
+Aplikasi Flutter untuk Warga dan Petugas. Datanya dari Supabase.
 
 ## Menjalankan
 
@@ -25,7 +25,7 @@ lib/shared/     Model, controller, dan widget bersama
 assets/         Ilustrasi SVG
 ```
 
-State Warga dikelola `ResidentController` (`ChangeNotifier`), terpisah dari tampilan. Datanya diambil lewat `ResidentRepository`; tes memakai tiruannya di `test/support/`. Data dimuat ulang setiap 20 detik dan saat aplikasi dibuka lagi.
+State dikelola `ResidentController` dan `OfficerController` (`ChangeNotifier`), terpisah dari tampilan. Datanya diambil lewat repository di `lib/services/`; tes memakai tiruannya di `test/support/`. Data dimuat ulang setiap 20 detik dan saat aplikasi dibuka lagi.
 
 ## Dependency
 
@@ -33,7 +33,9 @@ State Warga dikelola `ResidentController` (`ChangeNotifier`), terpisah dari tamp
 - `google_fonts`: Baloo 2 dan Plus Jakarta Sans. Font diunduh saat aplikasi pertama kali dibuka, jadi perlu internet.
 - `supabase_flutter`: login dan data.
 - `flutter_map` dan `latlong2`: peta OpenStreetMap.
-- `geolocator`: tombol "Pakai lokasi saya sekarang".
+- `geolocator`: lokasi warga saat mendaftar dan posisi petugas.
+- `image_picker`: foto bukti dari kamera.
+- `url_launcher`: petunjuk jalan di aplikasi peta.
 
 ## Pemeriksaan
 

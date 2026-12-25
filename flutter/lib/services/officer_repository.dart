@@ -1,9 +1,13 @@
+import 'dart:typed_data';
+
 import '../shared/models/officer_models.dart';
 
-/// Sumber data Petugas. Nanti diganti implementasi API tanpa mengubah layar.
 abstract interface class OfficerRepository {
-  Officer loadOfficer();
-  List<String> loadRoads();
-  List<PickupStop> loadStops();
-  List<OfficerNotice> loadNotices();
+  Future<OfficerData> load();
+  Future<void> complete(String stopId, Uint8List jpeg);
+  Future<void> reportProblem(String stopId, String problem);
+
+  /// Rumah bermasalah yang sekarang sudah bisa diangkut.
+  Future<void> reopen(String stopId);
+  Future<void> markNoticesRead(List<String> ids);
 }

@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:recytrack/app/app.dart';
 import 'package:recytrack/app/theme.dart';
 import 'package:recytrack/features/officer/officer_controller.dart';
-import 'package:recytrack/services/sample_officer_repository.dart';
 import 'package:recytrack/shared/resident_controller.dart';
 import 'package:recytrack/shared/widgets/street_map.dart';
 
 import '../support/fake_auth_service.dart';
+import '../support/fake_officer_repository.dart';
 import '../support/fake_resident_repository.dart';
 
 void main() {
@@ -37,7 +37,8 @@ void main() {
           now: now,
         ),
         officer: OfficerController(
-          repository: const SampleOfficerRepository(),
+          repository: FakeOfficerRepository(),
+          takePhoto: () async => null,
           now: now,
         ),
       ),

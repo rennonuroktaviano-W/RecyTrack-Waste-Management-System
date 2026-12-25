@@ -12,7 +12,10 @@ String formatRupiah(int amount) {
   return 'Rp$digits';
 }
 
-String dayName(DateTime date) => _days[date.weekday - 1];
+/// [weekday] memakai konstanta [DateTime.monday] sampai [DateTime.sunday].
+String weekdayName(int weekday) => _days[weekday - 1];
+
+String dayName(DateTime date) => weekdayName(date.weekday);
 
 String shortDayName(DateTime date) => dayName(date).substring(0, 3);
 

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../app/routes.dart';
 import '../../app/theme.dart';
-import '../../shared/models/officer_models.dart';
+import '../../shared/run_action.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
 import '../../shared/widgets/notice_card.dart';
@@ -10,16 +9,6 @@ import 'officer_scope.dart';
 
 class OfficerNotificationsPage extends StatelessWidget {
   const OfficerNotificationsPage({super.key});
-
-  static (IconData, Color) _style(OfficerNoticeTarget target) =>
-      switch (target) {
-        OfficerNoticeTarget.stop => (Icons.home_outlined, AppColors.yellow),
-        OfficerNoticeTarget.list => (Icons.map_outlined, AppColors.sky),
-        OfficerNoticeTarget.profile => (
-          Icons.calendar_today_outlined,
-          AppColors.pink,
-        ),
-      };
 
   @override
   Widget build(BuildContext context) {
@@ -40,29 +29,24 @@ class OfficerNotificationsPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,
               children: [
+                if (controller.notices.isEmpty)
+                  const Text('Belum ada notifikasi.'),
                 for (final notice in controller.notices)
                   NoticeCard(
-                    icon: _style(notice.target).$1,
-                    color: _style(notice.target).$2,
+                    icon: Icons.home_outlined,
+                    color: AppColors.yellow,
                     title: notice.title,
                     body: notice.body,
                     when: notice.when,
                     isRead: notice.isRead,
                     onTap: () {
-                      controller.openNotice(notice);
-                      if (notice.target == OfficerNoticeTarget.profile) {
-                        Navigator.pushReplacementNamed(
-                          context,
-                          AppRoutes.officerProfile,
-                        );
-                      } else {
-                        Navigator.pop(context);
-                      }
+                      runAction(context, () => controller.openNotice(notice));
+                      Navigator.pop(context);
                     },
                   ),
                 if (controller.unreadCount > 0)
                   OutlinedButton(
-                    onPressed: controller.markAllRead,
+                    onPressed: () => runAction(context, controller.markAllRead),
                     child: const Text('Tandai semua dibaca'),
                   ),
               ],
