@@ -6,6 +6,7 @@ import '../../core/auth_scope.dart';
 import '../../shared/run_action.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
+import '../../shared/widgets/motion.dart';
 import 'officer_scope.dart';
 
 class OfficerProfilePage extends StatelessWidget {
@@ -36,7 +37,7 @@ class OfficerProfilePage extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+              children: staggered([
                 Row(
                   spacing: 16,
                   children: [
@@ -48,7 +49,7 @@ class OfficerProfilePage extends StatelessWidget {
                         color: AppColors.yellow,
                         borderRadius: BorderRadius.circular(30),
                       ),
-                      child: Illustration.truck.image(),
+                      child: Entrance.pop(child: Illustration.truck.image()),
                     ),
                     Expanded(
                       child: Column(
@@ -91,7 +92,7 @@ class OfficerProfilePage extends StatelessWidget {
                   icon: const Icon(Icons.logout),
                   label: const Text('Keluar'),
                 ),
-              ],
+              ]),
             ),
           ),
         ],

@@ -4,6 +4,7 @@ import '../../app/theme.dart';
 import '../../shared/run_action.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
+import '../../shared/widgets/motion.dart';
 import '../../shared/widgets/notice_card.dart';
 import 'officer_scope.dart';
 
@@ -28,7 +29,7 @@ class OfficerNotificationsPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,
-              children: [
+              children: staggered([
                 if (controller.notices.isEmpty)
                   const Text('Belum ada notifikasi.'),
                 for (final notice in controller.notices)
@@ -49,7 +50,7 @@ class OfficerNotificationsPage extends StatelessWidget {
                     onPressed: () => runAction(context, controller.markAllRead),
                     child: const Text('Tandai semua dibaca'),
                   ),
-              ],
+              ]),
             ),
           ),
         ],

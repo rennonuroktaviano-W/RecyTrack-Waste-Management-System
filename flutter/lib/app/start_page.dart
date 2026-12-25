@@ -6,6 +6,7 @@ import '../core/resident_scope.dart';
 import '../features/officer/officer_scope.dart';
 import '../services/auth_service.dart';
 import '../shared/widgets/illustration.dart';
+import '../shared/widgets/motion.dart';
 import 'routes.dart';
 
 /// Memilih layar pertama sesuai status masuk dan peran akun.
@@ -69,7 +70,10 @@ class _StartPageState extends State<StartPage> {
             child: Column(
               spacing: 16,
               children: [
-                Illustration.truck.image(width: 200),
+                if (error == null)
+                  Bobbing(child: Illustration.truck.image(width: 200))
+                else
+                  Illustration.truck.image(width: 200),
                 if (error == null)
                   const Text('Memuat data...')
                 else ...[

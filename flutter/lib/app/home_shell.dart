@@ -7,6 +7,7 @@ import '../features/history/history_page.dart';
 import '../features/home/home_page.dart';
 import '../shared/resident_controller.dart';
 import '../shared/widgets/auto_refresh.dart';
+import '../shared/widgets/motion.dart';
 import 'theme.dart';
 
 class HomeShell extends StatelessWidget {
@@ -19,6 +20,13 @@ class HomeShell extends StatelessWidget {
     (HomeTab.chat, 'Pesan', Icons.chat_bubble_outline, AppColors.pink),
   ];
 
+  static const _pages = [
+    (HomeTab.home, HomePage()),
+    (HomeTab.billing, BillingPage()),
+    (HomeTab.history, HistoryPage()),
+    (HomeTab.chat, ChatPage()),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final controller = ResidentScope.of(context);
@@ -27,11 +35,9 @@ class HomeShell extends StatelessWidget {
       child: Scaffold(
         body: IndexedStack(
           index: controller.tab.index,
-          children: const [
-            HomePage(),
-            BillingPage(),
-            HistoryPage(),
-            ChatPage(),
+          children: [
+            for (final (tab, page) in _pages)
+              TabReveal(isOpen: controller.tab == tab, child: page),
           ],
         ),
         bottomNavigationBar: DecoratedBox(

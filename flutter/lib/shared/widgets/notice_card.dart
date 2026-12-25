@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import 'motion.dart';
 
 class NoticeCard extends StatelessWidget {
   const NoticeCard({
@@ -58,9 +59,12 @@ class NoticeCard extends StatelessWidget {
               if (!isRead)
                 Semantics(
                   label: 'Belum dibaca',
-                  child: const CircleAvatar(
-                    radius: 6,
-                    backgroundColor: AppColors.danger,
+                  child: const Entrance.pop(
+                    index: 5,
+                    child: CircleAvatar(
+                      radius: 6,
+                      backgroundColor: AppColors.danger,
+                    ),
                   ),
                 ),
             ],

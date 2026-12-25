@@ -11,6 +11,7 @@ import '../../core/resident_scope.dart';
 import '../../core/validators.dart';
 import '../../shared/run_action.dart';
 import '../../shared/widgets/color_header.dart';
+import '../../shared/widgets/motion.dart';
 import '../../shared/widgets/street_map.dart';
 
 /// Dipakai untuk pendaftaran baru dan untuk mengubah titik rumah dari profil.
@@ -153,7 +154,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 14,
-                    children: [
+                    children: staggered([
                       Text('Di mana rumah kamu?', style: text.headlineLarge),
                       OutlinedButton.icon(
                         onPressed: _busy ? null : _useCurrentLocation,
@@ -190,7 +191,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           onPressed: _busy ? null : _signOut,
                           child: const Text('Keluar'),
                         ),
-                    ],
+                    ]),
                   ),
                 ),
               ),

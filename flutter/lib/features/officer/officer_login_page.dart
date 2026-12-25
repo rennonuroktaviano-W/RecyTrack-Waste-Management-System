@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
+import '../../shared/widgets/motion.dart';
 import '../auth/phone_login_form.dart';
 
 class OfficerLoginPage extends StatelessWidget {
@@ -23,10 +24,15 @@ class OfficerLoginPage extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: HeaderBackButton(),
                   ),
-                  Text('RecyTrack', style: text.displayMedium),
+                  Entrance.pop(
+                    child: Text('RecyTrack', style: text.displayMedium),
+                  ),
                   Text('Aplikasi petugas', style: text.titleMedium),
                   const SizedBox(height: 20),
-                  Illustration.truck.image(width: 230),
+                  Entrance.drive(
+                    index: 2,
+                    child: Illustration.truck.image(width: 230),
+                  ),
                 ],
               ),
             ),

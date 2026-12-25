@@ -6,6 +6,7 @@ import '../../core/formatters.dart';
 import '../../shared/models/officer_models.dart';
 import '../../shared/widgets/auto_refresh.dart';
 import '../../shared/widgets/color_header.dart';
+import '../../shared/widgets/motion.dart';
 import 'officer_controller.dart';
 import 'officer_scope.dart';
 import 'widgets/route_map.dart';
@@ -74,9 +75,13 @@ class _ProgressHeader extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '$handled dari $total rumah',
-                      style: text.headlineSmall,
+                    Entrance(
+                      key: ValueKey(handled),
+                      offset: const Offset(0, 12),
+                      child: Text(
+                        '$handled dari $total rumah',
+                        style: text.headlineSmall,
+                      ),
                     ),
                     Text(
                       [
@@ -122,7 +127,8 @@ class _ProgressHeader extends StatelessWidget {
               children: [
                 for (final stop in controller.stops)
                   Expanded(
-                    child: Container(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 450),
                       height: 10,
                       decoration: BoxDecoration(
                         color: switch (stop.status) {

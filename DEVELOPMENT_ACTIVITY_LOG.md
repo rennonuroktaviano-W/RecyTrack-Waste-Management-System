@@ -488,3 +488,37 @@
 - Menambahkan animasi di Web Admin
 
 ---
+
+### Project: RecyTrack
+**Modul/Halaman:** Animasi aplikasi Warga dan Petugas
+
+**Ringkasan:** Menambahkan animasi di semua layar aplikasi mobile. Belum dicoba di HP.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan komponen animasi bersama di shared/widgets/motion.dart
+
+#### UI Update
+- [x] Isi setiap layar muncul berurutan dan perpindahan tab lebih halus
+- [x] Truk melaju masuk dan pin rumah jatuh ke peta
+- [x] Titik rute, garis kemajuan, dan panel rumah bergerak saat status berubah
+- [x] Balon pesan baru, pilihan iuran, dan jumlah bayar ikut bergerak
+
+#### Logic Update
+- [x] Animasi mati jika pengguna memilih kurangi gerakan
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan animasi di aplikasi Warga dan Petugas
+
+---

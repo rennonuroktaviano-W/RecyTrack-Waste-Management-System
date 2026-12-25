@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../shared/widgets/motion.dart';
+
 abstract final class AppColors {
   static const ink = Color(0xFF17123A);
   static const muted = Color(0xFF57526F);
@@ -91,6 +93,7 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
           shape: buttonShape,
+          foregroundBuilder: shrinkWhenPressed,
           textStyle: buttonText,
         ),
       ),
@@ -98,6 +101,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
           shape: buttonShape,
+          foregroundBuilder: shrinkWhenPressed,
           foregroundColor: AppColors.ink,
           side: const BorderSide(color: AppColors.outline),
           textStyle: buttonText,
@@ -107,9 +111,13 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
           shape: buttonShape,
+          foregroundBuilder: shrinkWhenPressed,
           foregroundColor: AppColors.ink,
           textStyle: buttonText,
         ),
+      ),
+      iconButtonTheme: const IconButtonThemeData(
+        style: ButtonStyle(foregroundBuilder: shrinkWhenPressed),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

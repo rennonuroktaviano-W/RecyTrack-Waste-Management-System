@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'illustration.dart';
+import 'motion.dart';
 
 /// Blok warna di bagian atas layar, melengkung di bawah.
 class ColorHeader extends StatelessWidget {
@@ -55,13 +56,19 @@ class TitleHeader extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(
-                title,
-                style: Theme.of(context).textTheme.headlineLarge,
+              child: Entrance(
+                offset: const Offset(-24, 0),
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.headlineLarge,
+                ),
               ),
             ),
           ),
-          illustration.image(width: 54, height: 62),
+          Entrance.pop(
+            index: 2,
+            child: illustration.image(width: 54, height: 62),
+          ),
         ],
       ),
     );

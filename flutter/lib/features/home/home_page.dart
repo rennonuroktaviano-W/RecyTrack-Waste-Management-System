@@ -9,6 +9,7 @@ import '../../shared/resident_controller.dart';
 import '../../shared/run_action.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
+import '../../shared/widgets/motion.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -25,7 +26,7 @@ class HomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 18,
-            children: [
+            children: staggered([
               if (!controller.resident.isVerified) const _WaitingBanner(),
               if (controller.todayProblem case final problem?)
                 _ProblemCard(controller: controller, problem: problem),
@@ -35,7 +36,7 @@ class HomePage extends StatelessWidget {
                 icon: const Icon(Icons.warning_amber_rounded),
                 label: const Text('Sampah saya belum diangkut'),
               ),
-            ],
+            ]),
           ),
         ),
       ],
@@ -110,10 +111,15 @@ class _PickupHeader extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(_countdown, style: text.displayLarge),
+                  child: Entrance.pop(
+                    key: ValueKey(_countdown),
+                    child: Text(_countdown, style: text.displayLarge),
+                  ),
                 ),
               ),
-              Expanded(child: Illustration.truck.image()),
+              Expanded(
+                child: Entrance.drive(child: Illustration.truck.image()),
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -129,11 +135,14 @@ class _PickupHeader extends StatelessWidget {
             Row(
               spacing: 5,
               children: [
-                for (final day in controller.upcomingWeek)
+                for (final (index, day) in controller.upcomingWeek.indexed)
                   Expanded(
-                    child: _DayChip(
-                      day: day,
-                      isPickup: schedule.isPickupDay(day),
+                    child: Entrance.pop(
+                      index: index,
+                      child: _DayChip(
+                        day: day,
+                        isPickup: schedule.isPickupDay(day),
+                      ),
                     ),
                   ),
               ],
@@ -307,24 +316,34 @@ class _BillCard extends StatelessWidget {
             runSpacing: 6,
             children: [
               Text('Iuran mingguan', style: text.titleSmall),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: tagColor,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  tag,
-                  style: text.labelLarge!.copyWith(fontWeight: FontWeight.w700),
+              Entrance.pop(
+                key: ValueKey(tag),
+                index: 3,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: tagColor,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    tag,
+                    style: text.labelLarge!.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
           if (amount != null)
-            Text(formatRupiah(amount), style: text.headlineLarge),
+            AnimatedNumber(
+              amount,
+              format: formatRupiah,
+              style: text.headlineLarge,
+            ),
           const SizedBox(height: 6),
           Text(note),
           if (controller.billStatus == BillStatus.due && controller.canPay) ...[

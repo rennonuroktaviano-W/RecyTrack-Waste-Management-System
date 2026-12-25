@@ -6,6 +6,7 @@ import '../../shared/models/resident_models.dart';
 import '../../shared/resident_controller.dart';
 import '../../shared/run_action.dart';
 import '../../shared/widgets/color_header.dart';
+import '../../shared/widgets/motion.dart';
 
 class ChatPage extends StatefulWidget {
   const ChatPage({super.key});
@@ -70,8 +71,20 @@ class _ChatPageState extends State<ChatPage> {
             padding: const EdgeInsets.all(20),
             itemCount: messages.length,
             separatorBuilder: (_, _) => const SizedBox(height: 10),
-            itemBuilder: (_, index) =>
-                _Bubble(messages[messages.length - 1 - index]),
+            // Kunci memakai urutan dari pesan pertama, jadi saat ada pesan baru
+            // hanya balon baru yang bergerak.
+            findItemIndexCallback: (key) =>
+                messages.length - 1 - (key as ValueKey<int>).value,
+            itemBuilder: (_, index) {
+              final position = messages.length - 1 - index;
+              final message = messages[position];
+              return Entrance(
+                key: ValueKey(position),
+                offset: Offset(message.fromResident ? 40 : -40, 12),
+                scale: 0.9,
+                child: _Bubble(message),
+              );
+            },
           ),
         ),
         Padding(

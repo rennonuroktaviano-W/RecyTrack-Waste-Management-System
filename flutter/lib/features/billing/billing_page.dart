@@ -8,6 +8,7 @@ import '../../shared/resident_controller.dart';
 import '../../shared/run_action.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
+import '../../shared/widgets/motion.dart';
 
 class BillingPage extends StatelessWidget {
   const BillingPage({super.key});
@@ -52,7 +53,7 @@ class _PaymentForm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
-      children: [
+      children: staggered([
         Text('Untuk berapa lama?', style: text.titleMedium),
         for (final weeks in ResidentController.planOptions)
           _OptionTile(
@@ -67,7 +68,11 @@ class _PaymentForm extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text('Total', style: text.titleMedium),
-            Text(total, style: text.headlineLarge),
+            AnimatedNumber(
+              controller.total,
+              format: formatRupiah,
+              style: text.headlineLarge,
+            ),
           ],
         ),
         FilledButton(
@@ -82,7 +87,7 @@ class _PaymentForm extends StatelessWidget {
           textAlign: TextAlign.center,
           style: text.bodyMedium!.copyWith(color: AppColors.muted),
         ),
-      ],
+      ]),
     );
   }
 }
@@ -106,16 +111,21 @@ class _OptionTile extends StatelessWidget {
     return Semantics(
       selected: selected,
       inMutuallyExclusiveGroup: true,
-      child: Material(
-        color: selected ? AppColors.yellow : Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: selected ? AppColors.ink : AppColors.line,
-            width: 2,
+      child: TweenAnimationBuilder<Color?>(
+        tween: ColorTween(end: selected ? AppColors.yellow : Colors.white),
+        duration: const Duration(milliseconds: 200),
+        builder: (_, color, child) => Material(
+          color: color,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(
+              color: selected ? AppColors.ink : AppColors.line,
+              width: 2,
+            ),
           ),
+          clipBehavior: Clip.antiAlias,
+          child: child,
         ),
-        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
@@ -160,10 +170,11 @@ class _PaymentResult extends StatelessWidget {
     final total = formatRupiah(controller.waitingAmount);
     final isPaid = controller.billStatus == BillStatus.paid;
     return Column(
+      key: ValueKey(isPaid),
       spacing: 14,
-      children: [
+      children: staggered([
         const SizedBox(height: 60),
-        Illustration.binGreen.image(height: 130),
+        Entrance.pop(child: Illustration.binGreen.image(height: 130)),
         Text(
           isPaid ? 'Iuran sudah lunas' : 'Tinggal bayar ke pengurus',
           textAlign: TextAlign.center,
@@ -182,7 +193,7 @@ class _PaymentResult extends StatelessWidget {
           onPressed: () => controller.openTab(HomeTab.home),
           child: const Text('Kembali ke beranda'),
         ),
-      ],
+      ]),
     );
   }
 }

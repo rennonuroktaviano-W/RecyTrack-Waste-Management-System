@@ -9,6 +9,7 @@ import '../../shared/resident_controller.dart';
 import '../../shared/run_action.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
+import '../../shared/widgets/motion.dart';
 import '../auth/register_page.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -46,7 +47,7 @@ class ProfilePage extends StatelessWidget {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(28),
                       ),
-                      child: Illustration.binPink.image(),
+                      child: Entrance.pop(child: Illustration.binPink.image()),
                     ),
                     Expanded(
                       child: Column(
@@ -72,7 +73,7 @@ class ProfilePage extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+              children: staggered([
                 Row(
                   spacing: 12,
                   children: [
@@ -124,7 +125,7 @@ class ProfilePage extends StatelessWidget {
                   icon: const Icon(Icons.logout),
                   label: const Text('Keluar'),
                 ),
-              ],
+              ]),
             ),
           ),
         ],

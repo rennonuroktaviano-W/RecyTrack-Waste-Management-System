@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../app/theme.dart';
+import 'motion.dart';
 
 /// Peta OpenStreetMap beserta atribusinya.
 class StreetMap extends StatelessWidget {
@@ -109,7 +110,13 @@ class HomePointMap extends StatelessWidget {
                   width: _pinSize,
                   height: _pinSize,
                   alignment: Alignment.topCenter,
-                  child: const _Pin(size: _pinSize),
+                  // Pin jatuh lagi setiap titiknya dipindah.
+                  child: Entrance(
+                    key: ValueKey(point),
+                    offset: const Offset(0, -60),
+                    curve: Curves.bounceOut,
+                    child: const _Pin(size: _pinSize),
+                  ),
                 ),
               ],
             ),

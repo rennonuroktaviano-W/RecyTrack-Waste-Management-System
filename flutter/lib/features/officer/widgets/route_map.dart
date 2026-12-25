@@ -7,6 +7,7 @@ import '../../../core/location.dart';
 import '../../../shared/models/officer_models.dart';
 import '../../../shared/run_action.dart';
 import '../../../shared/widgets/illustration.dart';
+import '../../../shared/widgets/motion.dart';
 import '../../../shared/widgets/street_map.dart';
 import '../officer_controller.dart';
 import 'stop_marker.dart';
@@ -98,7 +99,9 @@ class _RouteMapState extends State<RouteMap> {
                     point: position,
                     width: 46,
                     height: 46,
-                    child: const IgnorePointer(child: _TruckMarker()),
+                    child: const IgnorePointer(
+                      child: Entrance.pop(child: _TruckMarker()),
+                    ),
                   ),
               ],
             ),
@@ -123,6 +126,7 @@ class _RouteMapState extends State<RouteMap> {
   }
 
   Marker _pin(int index, PickupStop stop, bool isSelected) => Marker(
+    key: ValueKey(stop.id),
     point: stop.point,
     width: _touchSize,
     height: _touchSize,
@@ -137,11 +141,14 @@ class _RouteMapState extends State<RouteMap> {
         behavior: HitTestBehavior.opaque,
         onTap: () => widget.controller.select(stop),
         child: Center(
-          child: StopMarker(
-            number: index + 1,
-            status: stop.status,
-            isSelected: isSelected,
-            size: isSelected ? 42 : 32,
+          child: Entrance.pop(
+            index: index,
+            child: StopMarker(
+              number: index + 1,
+              status: stop.status,
+              isSelected: isSelected,
+              size: isSelected ? 42 : 32,
+            ),
           ),
         ),
       ),

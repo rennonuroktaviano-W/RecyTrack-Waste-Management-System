@@ -6,6 +6,7 @@ import '../../core/resident_scope.dart';
 import '../../shared/models/resident_models.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
+import '../../shared/widgets/motion.dart';
 
 class HistoryPage extends StatelessWidget {
   const HistoryPage({super.key});
@@ -26,7 +27,7 @@ class HistoryPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+            children: staggered([
               if (history.isEmpty)
                 const Text('Belum ada pengangkutan di rumah kamu.')
               else ...[
@@ -38,7 +39,7 @@ class HistoryPage extends StatelessWidget {
                 onPressed: controller.reportMissedPickup,
                 child: const Text('Lapor ke admin'),
               ),
-            ],
+            ]),
           ),
         ),
       ],

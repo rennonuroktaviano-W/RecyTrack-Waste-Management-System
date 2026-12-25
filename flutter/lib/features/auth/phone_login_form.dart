@@ -5,6 +5,7 @@ import '../../app/routes.dart';
 import '../../core/auth_scope.dart';
 import '../../core/validators.dart';
 import '../../shared/run_action.dart';
+import '../../shared/widgets/motion.dart';
 
 /// Formulir masuk dua langkah: nomor WhatsApp, lalu kode 6 angka.
 class PhoneLoginForm extends StatefulWidget {
@@ -79,9 +80,11 @@ class _PhoneLoginFormState extends State<PhoneLoginForm> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Column(
+      // Kunci berganti di tiap langkah, jadi isinya muncul berurutan lagi.
+      key: ValueKey(_codeSent),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
-      children: _codeSent ? _codeForm(text) : _phoneForm(text),
+      children: staggered(_codeSent ? _codeForm(text) : _phoneForm(text)),
     );
   }
 

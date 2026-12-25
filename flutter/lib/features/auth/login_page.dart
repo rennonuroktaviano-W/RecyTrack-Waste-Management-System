@@ -4,6 +4,7 @@ import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
+import '../../shared/widgets/motion.dart';
 import 'phone_login_form.dart';
 
 class LoginPage extends StatelessWidget {
@@ -21,14 +22,19 @@ class LoginPage extends StatelessWidget {
               child: Column(
                 children: [
                   const SizedBox(height: 16),
-                  Text('RecyTrack', style: text.displayMedium),
+                  Entrance.pop(
+                    child: Text('RecyTrack', style: text.displayMedium),
+                  ),
                   Text(
                     'Sampah rumah diangkut tepat jadwal',
                     textAlign: TextAlign.center,
                     style: text.titleMedium,
                   ),
                   const SizedBox(height: 24),
-                  Illustration.truck.image(width: 230),
+                  Entrance.drive(
+                    index: 2,
+                    child: Illustration.truck.image(width: 230),
+                  ),
                 ],
               ),
             ),

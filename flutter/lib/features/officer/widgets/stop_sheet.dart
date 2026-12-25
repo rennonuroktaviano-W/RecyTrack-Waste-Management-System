@@ -7,6 +7,7 @@ import '../../../shared/models/officer_models.dart';
 import '../../../core/app_failure.dart';
 import '../../../shared/run_action.dart';
 import '../../../shared/widgets/illustration.dart';
+import '../../../shared/widgets/motion.dart';
 import '../officer_controller.dart';
 
 /// Panel bawah: detail rumah, foto bukti, lapor masalah, atau rute selesai.
@@ -35,15 +36,20 @@ class StopSheet extends StatelessWidget {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
+            // Kunci berganti di tiap rumah dan langkah, jadi isinya muncul lagi.
+            key: ValueKey((controller.step, controller.selected?.id)),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             spacing: 12,
-            children: switch ((controller.step, controller.selected)) {
+            children: staggered(switch ((
+              controller.step,
+              controller.selected,
+            )) {
               (OfficerStep.finished, _) || (_, null) => _finished(text),
               (OfficerStep.detail, final stop?) => _detail(context, text, stop),
               (OfficerStep.photo, final stop?) => _photo(context, text, stop),
               (OfficerStep.problem, _) => _problem(context, text),
-            },
+            }),
           ),
         ),
       ),
@@ -181,7 +187,7 @@ class StopSheet extends StatelessWidget {
   List<Widget> _finished(TextTheme text) => [
     Align(
       alignment: Alignment.centerLeft,
-      child: Illustration.truck.image(width: 170),
+      child: Entrance.drive(child: Illustration.truck.image(width: 170)),
     ),
     Text(
       controller.stops.isEmpty
