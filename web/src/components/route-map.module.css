@@ -7,6 +7,8 @@
 
 .pin {
   display: grid;
+  width: 100%;
+  height: 100%;
   place-items: center;
   border: 2px solid var(--ink);
   border-radius: 50%;
@@ -18,6 +20,11 @@
   border-color: #fff;
   background: var(--success);
   color: #fff;
+}
+
+/* Hanya titik yang baru muncul atau berubah status, bukan tiap penyegaran. */
+.changed {
+  animation: var(--animate-pop);
 }
 
 .problem {

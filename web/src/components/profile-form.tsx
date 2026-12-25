@@ -69,7 +69,9 @@ export function ProfileForm() {
           >
             Simpan
           </button>
-          <p role="status">{saved && "Perubahan tersimpan."}</p>
+          <p role="status">
+            {saved && <span className="pop">Perubahan tersimpan.</span>}
+          </p>
         </form>
         <section className="card card-body">
           <h2>Kabari saya</h2>

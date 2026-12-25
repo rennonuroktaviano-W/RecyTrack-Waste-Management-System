@@ -42,7 +42,7 @@ export function NoticeList() {
           </button>
         )}
       </PageHeader>
-      <ul className={styles.list}>
+      <ul className={`stagger ${styles.list}`}>
         {state.notices.map((notice) => (
           <li key={notice.id}>
             <Link

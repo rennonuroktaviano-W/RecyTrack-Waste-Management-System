@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { CSSProperties } from "react";
 
 import { useAdmin } from "@/hooks/use-admin";
 
@@ -27,7 +28,15 @@ export function Sidebar() {
   return (
     <aside className={styles.sidebar}>
       <p className={styles.brand}>RecyTrack</p>
-      <nav aria-label="Menu admin" className={styles.nav}>
+      <nav
+        aria-label="Menu admin"
+        className={styles.nav}
+        style={
+          {
+            "--active": items.findIndex(({ href }) => href === pathname),
+          } as CSSProperties
+        }
+      >
         {items.map(({ href, label, icon }) => (
           <Link
             key={href}
@@ -38,7 +47,7 @@ export function Sidebar() {
             <Icon name={icon} />
             {label}
             {href === "/notifikasi" && unread > 0 && (
-              <span className={styles.badge}>
+              <span key={unread} className={styles.badge}>
                 {unread}
                 <span className="sr-only"> belum dibaca</span>
               </span>

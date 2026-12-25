@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Baloo_2, Plus_Jakarta_Sans } from "next/font/google";
 
 import "./globals.css";
+import "./animations.css";
 
 const display = Baloo_2({ variable: "--font-display", subsets: ["latin"] });
 const body = Plus_Jakarta_Sans({

@@ -20,12 +20,14 @@ export function RouteMap({ stops, residents }: RouteMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap>(null);
   const framed = useRef("");
+  const drawn = useRef(new Map<string, string>());
 
   useEffect(
     () => () => {
       map.current?.remove();
       map.current = null;
       framed.current = "";
+      drawn.current = new Map();
     },
     [],
   );
@@ -64,13 +66,21 @@ export function RouteMap({ stops, residents }: RouteMapProps) {
         // Elemen teks, supaya alamat dari warga tidak pernah dibaca sebagai HTML.
         const tooltip = document.createElement("span");
         tooltip.textContent = text;
+        const pin = document.createElement("span");
+        pin.className = `${styles.pin} ${styles[stop.status]}`;
+        pin.textContent = { done: "✓", problem: "!", pending: `${index + 1}` }[
+          stop.status
+        ];
+        if (drawn.current.get(stop.id) !== stop.status) {
+          pin.classList.add(styles.changed);
+          pin.style.animationDelay = `${Math.min(index, 10) * 60}ms`;
+          drawn.current.set(stop.id, stop.status);
+        }
         L.marker([stop.latitude, stop.longitude], {
           alt: text,
           icon: L.divIcon({
-            className: `${styles.pin} ${styles[stop.status]}`,
-            html: { done: "✓", problem: "!", pending: `${index + 1}` }[
-              stop.status
-            ],
+            className: "",
+            html: pin,
             iconSize: [30, 30],
           }),
         })

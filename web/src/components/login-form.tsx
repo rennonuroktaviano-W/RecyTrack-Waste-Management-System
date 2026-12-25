@@ -40,7 +40,7 @@ export function LoginForm() {
 
   return (
     // method post: jika JavaScript belum siap, kata sandi tidak masuk ke URL.
-    <form className={styles.form} method="post" onSubmit={submit}>
+    <form className={`stagger ${styles.form}`} method="post" onSubmit={submit}>
       <h1>Masuk sebagai admin</h1>
       <label className="field">
         Email
@@ -64,7 +64,7 @@ export function LoginForm() {
         />
       </label>
       {error && (
-        <p className={styles.error} role="alert">
+        <p className={`shake ${styles.error}`} role="alert">
           {error}
         </p>
       )}

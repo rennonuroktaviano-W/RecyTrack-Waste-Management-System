@@ -7,6 +7,7 @@ import { loadReport } from "@/services/admin-service";
 import type { ReportRow } from "@/types/admin";
 import { formatMonth, formatRupiah, today } from "@/utils/format";
 
+import { CountUp } from "./count-up";
 import { PageHeader } from "./page-header";
 import styles from "./report-page.module.css";
 
@@ -80,22 +81,26 @@ export function ReportPage() {
         <p>Belum ada warga yang mendaftarkan rumah.</p>
       ) : (
         <>
-          <dl className={styles.totals}>
+          <dl className={`stagger ${styles.totals}`}>
             <div>
               <dt>Diangkut</dt>
-              <dd>{total.done} kali</dd>
+              <dd><CountUp value={total.done} /> kali</dd>
             </div>
             <div>
               <dt>Bermasalah</dt>
-              <dd>{total.problem} kali</dd>
+              <dd><CountUp value={total.problem} /> kali</dd>
             </div>
             <div>
               <dt>Iuran lunas</dt>
-              <dd>{formatRupiah(total.paid)}</dd>
+              <dd>
+                <CountUp value={total.paid} format={formatRupiah} />
+              </dd>
             </div>
             <div>
               <dt>Belum lunas</dt>
-              <dd>{formatRupiah(total.unpaid)}</dd>
+              <dd>
+                <CountUp value={total.unpaid} format={formatRupiah} />
+              </dd>
             </div>
           </dl>
           <div className="button-row">

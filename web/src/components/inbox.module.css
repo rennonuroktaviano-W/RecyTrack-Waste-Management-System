@@ -13,6 +13,7 @@
   display: block;
   padding: 16px 18px;
   border-bottom: 1px solid var(--line);
+  transition: background 0.2s;
 }
 
 .threads a:hover {
@@ -56,12 +57,15 @@
   border-radius: 14px;
   background: #e3eaff;
   overflow-wrap: anywhere;
+  transform-origin: bottom left;
+  animation: var(--animate-pop);
 }
 
 .messages li[data-from="admin"] {
   align-self: flex-end;
   background: var(--blue);
   color: #fff;
+  transform-origin: bottom right;
 }
 
 .reply {

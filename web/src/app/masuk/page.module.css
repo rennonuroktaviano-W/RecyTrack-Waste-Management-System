@@ -5,6 +5,7 @@
 }
 
 .intro {
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -16,6 +17,11 @@
 .intro img {
   max-width: 100%;
   height: auto;
+  animation: var(--animate-truck);
+}
+
+.intro > div {
+  animation: var(--animate-rise);
 }
 
 .brand {

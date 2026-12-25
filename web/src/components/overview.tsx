@@ -6,6 +6,7 @@ import { useAdmin } from "@/hooks/use-admin";
 import { countStops } from "@/lib/admin-state";
 import { formatLongDate, today } from "@/utils/format";
 
+import { CountUp } from "./count-up";
 import styles from "./overview.module.css";
 import { PageHeader } from "./page-header";
 import { RouteMap } from "./route-map";
@@ -77,16 +78,22 @@ export function Overview() {
             <>
               <RouteMap stops={state.stops} residents={state.residents} />
               <ul className={styles.legend}>
-                <li data-status="done">{count.done} selesai</li>
-                <li data-status="pending">{count.pending} belum</li>
-                <li data-status="problem">{count.problem} bermasalah</li>
+                <li data-status="done">
+                  <CountUp value={count.done} /> selesai
+                </li>
+                <li data-status="pending">
+                  <CountUp value={count.pending} /> belum
+                </li>
+                <li data-status="problem">
+                  <CountUp value={count.problem} /> bermasalah
+                </li>
               </ul>
             </>
           ) : (
             <p className="card-body">Tidak ada pengangkutan hari ini.</p>
           )}
         </section>
-        <section className="card card-body">
+        <section className="card card-body stagger">
           <h2>Perlu ditangani</h2>
           {tasks.length === 0 && <p>Semua sudah beres.</p>}
           {tasks.map((task) => (

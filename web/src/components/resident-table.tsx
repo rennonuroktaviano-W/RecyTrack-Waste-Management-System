@@ -73,6 +73,7 @@ export function ResidentTable() {
                   </td>
                   <td>
                     <span
+                      key={String(resident.verified)}
                       className="chip"
                       style={{
                         background: resident.verified ? "#b5f5d3" : "#ffe27a",

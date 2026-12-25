@@ -49,6 +49,11 @@
   gap: 12px;
   padding: 14px 16px;
   border-radius: 16px;
+  transition: scale 0.2s var(--ease-out);
+}
+
+.task:hover {
+  scale: 1.015;
 }
 
 @media (max-width: 1080px) {

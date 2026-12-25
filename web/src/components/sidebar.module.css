@@ -25,6 +25,22 @@
   border-radius: 12px;
   font-weight: 600;
   white-space: nowrap;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+
+.link svg {
+  flex: none;
+  transition: scale 0.25s var(--ease-back);
+}
+
+.link:hover svg {
+  scale: 1.2;
+}
+
+.brand {
+  animation: var(--animate-slide);
 }
 
 .link:hover {
@@ -36,6 +52,28 @@
   color: var(--ink);
 }
 
+/* Di layar lebar, sorotan kuning meluncur ke menu yang dibuka. */
+@media (min-width: 861px) {
+  .nav::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--yellow);
+    translate: 0 calc(var(--active) * 50px);
+    transition: translate 0.35s var(--ease-out);
+  }
+
+  .link {
+    position: relative;
+  }
+
+  .link[aria-current] {
+    background: none;
+  }
+}
+
 .badge {
   margin-left: auto;
   min-width: 24px;
@@ -45,6 +83,7 @@
   color: #fff;
   font-size: 13px;
   text-align: center;
+  animation: var(--animate-pop);
 }
 
 @media (max-width: 860px) {

@@ -48,7 +48,11 @@ export function Inbox() {
                 {active.area && `, ${active.area}`}
               </p>
             </header>
-            <ol className={styles.messages} aria-live="polite">
+            <ol
+              key={active.id}
+              className={styles.messages}
+              aria-live="polite"
+            >
               {(state.messages[active.id] ?? []).map((message) => (
                 <li key={message.id} data-from={message.from}>
                   <span className="sr-only">

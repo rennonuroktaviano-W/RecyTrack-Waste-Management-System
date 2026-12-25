@@ -453,3 +453,38 @@
 - Menyiapkan deploy Web Admin di Vercel
 
 ---
+
+### Project: RecyTrack
+**Modul/Halaman:** Animasi Web Admin
+
+**Ringkasan:** Menambahkan animasi di semua halaman Web Admin.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- [x] Isi halaman, baris tabel, notifikasi, dan pesan muncul berurutan
+- [x] Truk melaju masuk, sorotan menu meluncur, dan titik peta muncul satu per satu
+- [x] Tombol, sakelar, dan hari jadwal bergerak saat dipakai
+- [x] Angka laporan dan ringkasan bergerak ke nilainya
+- [x] Garis proses tampil saat menyimpan, dan pesan salah masuk bergetar
+
+#### Logic Update
+- [x] Animasi tidak berulang saat data disegarkan dan mati jika pengguna memilih kurangi gerakan
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan animasi di Web Admin
+
+---

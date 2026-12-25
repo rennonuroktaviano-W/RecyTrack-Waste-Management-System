@@ -11,6 +11,15 @@
   gap: 14px;
   padding: 14px 16px;
   border-radius: 20px;
+  transition: translate 0.2s var(--ease-out);
+}
+
+.notice:hover {
+  translate: 6px 0;
+}
+
+.notice:hover .icon {
+  animation: var(--animate-wiggle);
 }
 
 .icon {
@@ -42,4 +51,6 @@
   height: 12px;
   border-radius: 50%;
   background: var(--danger);
+  animation: var(--animate-pop);
+  animation-delay: 0.4s;
 }

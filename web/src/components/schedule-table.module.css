@@ -6,6 +6,18 @@
   background: #fff;
   font-weight: 700;
   cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    scale 0.25s var(--ease-back);
+}
+
+.day:hover:enabled {
+  scale: 1.08;
+}
+
+.day:active:enabled {
+  scale: 0.92;
 }
 
 .day:disabled {

@@ -105,6 +105,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     );
   return (
     <AdminContext value={value}>
+      {busy && <div className="progress" aria-hidden="true" />}
       {error && (
         <p className="error-bar" role="alert">
           {error}

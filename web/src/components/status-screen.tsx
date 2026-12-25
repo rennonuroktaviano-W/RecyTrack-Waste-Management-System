@@ -8,7 +8,7 @@ interface StatusScreenProps {
 
 export function StatusScreen({ message, action, onAction }: StatusScreenProps) {
   return (
-    <div className="status-screen">
+    <div className="status-screen" data-loading={!action}>
       <Illustration name="truck" width={180} />
       <p role="status">{message}</p>
       {action && (

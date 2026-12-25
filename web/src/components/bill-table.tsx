@@ -74,6 +74,7 @@ export function BillTable() {
                   <td>{bill.method ?? "-"}</td>
                   <td>
                     <span
+                      key={bill.status}
                       className="chip"
                       style={{ background: statuses[bill.status].color }}
                     >
