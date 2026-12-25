@@ -421,3 +421,35 @@
 - Mencatat pemasangan fitur tambahan di Supabase
 
 ---
+
+### Project: RecyTrack
+**Modul/Halaman:** Deploy Web Admin
+
+**Ringkasan:** Web Admin sudah online di Vercel dan tersambung ke Supabase. Login dengan akun asli belum diuji.
+
+#### Fixed
+- [x] Memperbaiki halaman 404 di Vercel dengan menetapkan Next.js sebagai framework
+
+#### Add
+- [x] Menambahkan vercel.json dan panduan deploy
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Memasang Web Admin di Vercel dengan alamat dan publishable key Supabase
+- [x] Memeriksa semua halaman, pengalihan ke login, dan penolakan data tanpa login
+
+**Commit terkait:**
+- Menyiapkan deploy Web Admin di Vercel
+
+---

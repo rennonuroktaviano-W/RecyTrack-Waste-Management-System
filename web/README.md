@@ -16,6 +16,16 @@ npm run dev
 
 Buka `http://localhost:3000`. Cara membuat akun admin ada di [panduan Supabase](../docs/database/panduan-project.md).
 
+## Deploy
+
+Web Admin online di https://recytrack-seven.vercel.app. Deploy dijalankan manual dari folder `web`:
+
+```bash
+vercel deploy --prod
+```
+
+Kedua nilai dari `.env.example` diisi di pengaturan project Vercel, bagian Production.
+
 ## Struktur
 
 ```text
