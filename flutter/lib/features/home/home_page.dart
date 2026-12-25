@@ -6,6 +6,7 @@ import '../../core/formatters.dart';
 import '../../core/resident_scope.dart';
 import '../../shared/models/resident_models.dart';
 import '../../shared/resident_controller.dart';
+import '../../shared/run_action.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
 
@@ -26,6 +27,8 @@ class HomePage extends StatelessWidget {
             spacing: 18,
             children: [
               if (!controller.resident.isVerified) const _WaitingBanner(),
+              if (controller.todayProblem case final problem?)
+                _ProblemCard(controller: controller, problem: problem),
               _BillCard(controller: controller),
               OutlinedButton.icon(
                 onPressed: controller.reportMissedPickup,
@@ -210,6 +213,45 @@ class _WaitingBanner extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _ProblemCard extends StatelessWidget {
+  const _ProblemCard({required this.controller, required this.problem});
+
+  final ResidentController controller;
+  final String problem;
+
+  Future<void> _notifyOfficer(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await runAction(context, controller.requestRepickup)) return;
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Petugas sudah diberi tahu.')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.palePink,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Sampah belum terangkut', style: text.titleSmall),
+          Text(problem, style: text.headlineMedium),
+          const SizedBox(height: 14),
+          FilledButton(
+            onPressed: controller.isBusy ? null : () => _notifyOfficer(context),
+            child: const Text('Sekarang sudah bisa diangkut'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _BillCard extends StatelessWidget {

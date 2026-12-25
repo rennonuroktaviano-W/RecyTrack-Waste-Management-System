@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:recytrack/app/app.dart';
 import 'package:recytrack/app/theme.dart';
 import 'package:recytrack/features/officer/officer_controller.dart';
+import 'package:recytrack/shared/models/resident_models.dart';
 import 'package:recytrack/shared/resident_controller.dart';
 import 'package:recytrack/shared/widgets/street_map.dart';
 
@@ -155,6 +156,17 @@ void main() {
     await tap(tester, find.byTooltip('Kirim'));
     expect(find.text(ResidentController.reportDraft), findsOneWidget);
     expect(field.controller!.text, isEmpty);
+  });
+
+  testWidgets('rumah bermasalah bisa memanggil petugas lagi', (tester) async {
+    final repository = FakeResidentRepository()
+      ..history = [PickupRecord(time: now(), problem: 'Pagar terkunci')];
+    await start(tester, repository: repository);
+    await signIn(tester);
+    expect(find.text('Pagar terkunci'), findsWidgets);
+    await tap(tester, find.text('Sekarang sudah bisa diangkut'));
+    expect(repository.repickupRequests, 1);
+    expect(find.text('Petugas sudah diberi tahu.'), findsOneWidget);
   });
 
   testWidgets('pesan yang gagal terkirim tidak hilang', (tester) async {

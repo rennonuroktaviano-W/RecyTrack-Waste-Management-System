@@ -1,0 +1,31 @@
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.totals > div {
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: #b5f5d3;
+}
+
+.totals > div:nth-child(2) {
+  background: #ffd3e7;
+}
+
+.totals > div:nth-child(3) {
+  background: #cdefff;
+}
+
+.totals > div:nth-child(4) {
+  background: #ffe3c7;
+}
+
+.totals dt {
+  font-weight: 600;
+}
+
+.totals dd {
+  font: 800 26px/1.2 var(--font-display);
+}

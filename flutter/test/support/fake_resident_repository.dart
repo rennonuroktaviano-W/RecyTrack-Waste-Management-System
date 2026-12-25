@@ -40,6 +40,7 @@ class FakeResidentRepository implements ResidentRepository {
   Set<String> readNotices = {};
   Set<Reminder> muted = {};
   bool isOffline = false;
+  int repickupRequests = 0;
 
   void _checkConnection() {
     if (isOffline) throw const AppFailure('Tidak ada internet.');
@@ -108,6 +109,12 @@ class FakeResidentRepository implements ResidentRepository {
       for (final bill in bills)
         (day: bill.day, status: BillStatus.waitingConfirmation),
     ];
+  }
+
+  @override
+  Future<void> requestRepickup() async {
+    _checkConnection();
+    repickupRequests += 1;
   }
 
   @override

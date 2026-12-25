@@ -122,7 +122,7 @@ test("status iuran mengikuti pembayarannya", () => {
 test("jadwal memuat Senin sampai Minggu dan nama petugas", () => {
   const [schedule] = state.schedules;
   assert.equal(schedule.officer, "Joko");
-  assert.equal(schedule.hours, "07:00–09:00");
+  assert.equal(schedule.start, "07:00");
   assert.deepEqual(schedule.days, [
     true,
     false,

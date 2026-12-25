@@ -127,7 +127,9 @@ export function Overview() {
                   <tr key={schedule.areaId}>
                     <th scope="row">{schedule.area}</th>
                     <td>{schedule.officer ?? "Belum dipilih"}</td>
-                    <td>{schedule.hours}</td>
+                    <td>
+                      {schedule.start}–{schedule.end}
+                    </td>
                     <td>
                       {stops.length > 0
                         ? `${handled} dari ${stops.length} rumah ditangani`

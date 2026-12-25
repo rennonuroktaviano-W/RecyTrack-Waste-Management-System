@@ -102,7 +102,8 @@ export function toAdminState(rows: AdminRows, userId: string): AdminState {
       return {
         areaId: area.id,
         area: area.name,
-        hours: `${area.pickup_start.slice(0, 5)}–${area.pickup_end.slice(0, 5)}`,
+        start: area.pickup_start.slice(0, 5),
+        end: area.pickup_end.slice(0, 5),
         weeklyFee: area.weekly_fee,
         officerId,
         officer: officerId && nameOf(officerId),

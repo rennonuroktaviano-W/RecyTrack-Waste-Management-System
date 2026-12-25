@@ -353,3 +353,38 @@
 - Menyambungkan aplikasi Petugas ke Supabase
 
 ---
+
+### Project: RecyTrack
+**Modul/Halaman:** Laporan bulanan, angkut ulang, dan pemeriksaan otomatis
+
+**Ringkasan:** Menambah fitur yang menutup celah antar aplikasi. Diuji dengan tiruan Supabase lokal; SQL fitur tambahan belum dipasang di Supabase saat commit ini dibuat.
+
+#### Fixed
+- [x] Memperbaiki peta petugas yang kosong saat pertama dibuka (ikut di commit aplikasi Petugas)
+- [x] Memperbaiki build Android yang gagal di Windows (ikut di commit aplikasi Petugas)
+
+#### Add
+- [x] Menambahkan halaman laporan bulanan dengan unduhan untuk Excel
+- [x] Menambahkan tombol sudah bisa diangkut untuk warga
+- [x] Menambahkan formulir ubah wilayah
+- [x] Menambahkan pemeriksaan otomatis di GitHub
+
+#### UI Update
+- [x] Menampilkan alasan sampah belum terangkut di beranda warga
+
+#### Logic Update
+- [x] Memuat data admin per halaman agar tidak terpotong saat warga banyak
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- [x] Menambahkan rancangan fungsi request_repickup dan monthly_report
+
+#### Integration Update
+- [x] Menghubungkan permintaan warga ke notifikasi petugas
+
+**Commit terkait:**
+- Menambahkan laporan bulanan dan permintaan angkut ulang
+
+---

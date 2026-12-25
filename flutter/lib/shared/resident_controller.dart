@@ -64,13 +64,18 @@ class ResidentController extends ChangeNotifier {
     return DateTime(time.year, time.month, time.day);
   }
 
-  bool get _isTodayHandled {
-    final last = data.history.firstOrNull?.time;
-    return last != null && DateTime(last.year, last.month, last.day) == today;
+  PickupRecord? get _todayRecord {
+    final last = data.history.firstOrNull;
+    if (last == null) return null;
+    final time = last.time;
+    return DateTime(time.year, time.month, time.day) == today ? last : null;
   }
 
+  /// Alasan sampah hari ini belum terangkut. Null jika tidak ada masalah.
+  String? get todayProblem => _todayRecord?.problem;
+
   DateTime? get nextPickup =>
-      schedule?.nextPickup(now(), isTodayHandled: _isTodayHandled);
+      schedule?.nextPickup(now(), isTodayHandled: _todayRecord != null);
 
   int? get daysUntilPickup {
     final next = nextPickup;
@@ -157,6 +162,8 @@ class ResidentController extends ChangeNotifier {
     chatDraft = reportDraft;
     openTab(HomeTab.chat);
   }
+
+  Future<void> requestRepickup() => _change(repository.requestRepickup);
 
   Future<void> sendMessage(String text) =>
       _change(() => repository.sendMessage(text.trim()));

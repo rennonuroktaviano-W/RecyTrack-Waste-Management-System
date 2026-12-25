@@ -44,7 +44,7 @@ Jangan bagikan **secret key** (`sb_secret_`), kunci lama `service_role`, atau ka
 
 ## 5. Pasang notifikasi dan penjadwal
 
-Di SQL Editor, jalankan [notifikasi.sql](notifikasi.sql), lalu [penjadwal.sql](penjadwal.sql). Masing-masing cukup sekali.
+Di SQL Editor, jalankan [notifikasi.sql](notifikasi.sql), [fitur-tambahan.sql](fitur-tambahan.sql), lalu [penjadwal.sql](penjadwal.sql). Masing-masing cukup sekali.
 
 ## 6. Buat akun admin
 

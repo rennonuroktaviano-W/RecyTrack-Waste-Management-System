@@ -13,6 +13,7 @@ const items: { href: string; label: string; icon: IconName }[] = [
   { href: "/warga", label: "Warga", icon: "user" },
   { href: "/jadwal", label: "Jadwal", icon: "calendar" },
   { href: "/iuran", label: "Iuran", icon: "card" },
+  { href: "/laporan", label: "Laporan", icon: "chart" },
   { href: "/pesan", label: "Pesan", icon: "chat" },
   { href: "/notifikasi", label: "Notifikasi", icon: "bell" },
   { href: "/profil", label: "Profil", icon: "user" },

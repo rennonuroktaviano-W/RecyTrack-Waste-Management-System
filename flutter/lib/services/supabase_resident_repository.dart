@@ -233,6 +233,10 @@ class SupabaseResidentRepository implements ResidentRepository {
       _client.rpc<void>('request_cash_payment', params: {'p_weeks': weeks});
 
   @override
+  Future<void> requestRepickup() =>
+      _client.rpc<void>('request_repickup', params: const {});
+
+  @override
   Future<void> sendMessage(String text) =>
       _client.from('messages').insert({'resident_id': _userId, 'body': text});
 

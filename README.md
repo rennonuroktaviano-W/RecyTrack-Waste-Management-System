@@ -21,6 +21,8 @@ docs/      Dokumentasi
 
 Ketiganya memakai data yang sama, jadi perubahan di satu aplikasi muncul di aplikasi lain dalam 20 sampai 30 detik.
 
+Setiap push ke `main` diperiksa otomatis lewat [GitHub Actions](.github/workflows/periksa.yml).
+
 ## Menjalankan Web Admin
 
 Butuh Node.js 22.18 atau lebih baru.

@@ -42,7 +42,9 @@ export interface Officer {
 export interface AreaSchedule {
   areaId: string;
   area: string;
-  hours: string;
+  /** Jam dalam format HH:MM. */
+  start: string;
+  end: string;
   weeklyFee: number;
   officerId: string | null;
   officer: string | null;
@@ -50,11 +52,22 @@ export interface AreaSchedule {
   days: boolean[];
 }
 
-export interface NewArea {
+export interface AreaDetails {
   name: string;
   start: string;
   end: string;
   weeklyFee: number;
+}
+
+export interface ReportRow {
+  houseId: string;
+  resident: string;
+  address: string;
+  area: string | null;
+  done: number;
+  problem: number;
+  paid: number;
+  unpaid: number;
 }
 
 export interface Message {

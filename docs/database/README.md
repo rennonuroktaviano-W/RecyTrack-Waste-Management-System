@@ -62,11 +62,12 @@ Tanpa login, tidak ada data yang bisa dibaca.
 
 ## Pengujian
 
-99 pengecekan boleh dan ditolak untuk warga, petugas, admin, server, dan pengunjung tanpa login sudah lolos di PostgreSQL sementara (PGlite), dengan bagian Auth dan Storage ditiru. Setelah itu 38 pengecekan inti lolos di project Supabase lewat [uji-hak-akses.sql](uji-hak-akses.sql). Jalankan lagi setiap kali tabel atau hak akses berubah.
+99 pengecekan boleh dan ditolak untuk warga, petugas, admin, server, dan pengunjung tanpa login sudah lolos di PostgreSQL sementara (PGlite), dengan bagian Auth dan Storage ditiru. Setelah itu 38 pengecekan inti lolos di project Supabase lewat [uji-hak-akses.sql](uji-hak-akses.sql). Fungsi di `fitur-tambahan.sql` lolos 13 pengecekan di PGlite. Jalankan lagi setiap kali tabel atau hak akses berubah.
 
 ## Berkas tambahan
 
 - [notifikasi.sql](notifikasi.sql): notifikasi otomatis untuk admin dan warga.
+- [fitur-tambahan.sql](fitur-tambahan.sql): permintaan angkut ulang dari warga dan laporan bulanan untuk admin.
 - [penjadwal.sql](penjadwal.sql): membuat daftar angkut dan iuran setiap hari pukul 00.05 WIB. Tanpa ini, daftar angkut tidak pernah terisi.
 
 ## Yang belum termasuk

@@ -8,6 +8,7 @@ import {
   addPickupDay,
   assignOfficer,
   removePickupDay,
+  updateArea,
 } from "@/services/admin-service";
 import type { AreaSchedule } from "@/types/admin";
 import { formatRupiah } from "@/utils/format";
@@ -20,6 +21,8 @@ const colors = ["var(--yellow)", "var(--pink)", "var(--green)"];
 
 export function ScheduleTable() {
   const { state } = useAdmin();
+  const [editingId, setEditingId] = useState("");
+  const editing = state.schedules.find((item) => item.areaId === editingId);
   return (
     <>
       <PageHeader
@@ -53,13 +56,18 @@ export function ScheduleTable() {
                   key={schedule.areaId}
                   schedule={schedule}
                   color={colors[row % colors.length]}
+                  onEdit={() => setEditingId(schedule.areaId)}
                 />
               ))}
             </tbody>
           </table>
         </div>
       )}
-      <AreaForm />
+      <AreaForm
+        key={editingId}
+        area={editing}
+        onClose={() => setEditingId("")}
+      />
     </>
   );
 }
@@ -67,9 +75,11 @@ export function ScheduleTable() {
 function ScheduleRow({
   schedule,
   color,
+  onEdit,
 }: {
   schedule: AreaSchedule;
   color: string;
+  onEdit: () => void;
 }) {
   const { state, busy, run } = useAdmin();
   // Sebelum ada hari angkut, pilihan petugas belum punya tempat di database.
@@ -87,8 +97,16 @@ function ScheduleRow({
       <th scope="row">
         {area}
         <span className={styles.detail}>
-          {schedule.hours}, {formatRupiah(schedule.weeklyFee)}
+          {schedule.start}–{schedule.end}, {formatRupiah(schedule.weeklyFee)}
         </span>
+        <button
+          type="button"
+          className={styles.edit}
+          aria-label={`Ubah ${area}`}
+          onClick={onEdit}
+        >
+          Ubah
+        </button>
       </th>
       <td>
         <select
@@ -133,27 +151,36 @@ function ScheduleRow({
   );
 }
 
-function AreaForm() {
+interface AreaFormProps {
+  /** Kosong berarti menambah wilayah baru. */
+  area?: AreaSchedule;
+  onClose: () => void;
+}
+
+function AreaForm({ area, onClose }: AreaFormProps) {
   const { busy, run } = useAdmin();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    const details = {
+      name: String(data.get("name")).trim(),
+      start: String(data.get("start")),
+      end: String(data.get("end")),
+      weeklyFee: Number(data.get("fee")),
+    };
     const saved = await run(() =>
-      addArea({
-        name: String(data.get("name")).trim(),
-        start: String(data.get("start")),
-        end: String(data.get("end")),
-        weeklyFee: Number(data.get("fee")),
-      }),
+      area ? updateArea(area.areaId, details) : addArea(details),
     );
-    if (saved) form.reset();
+    if (!saved) return;
+    form.reset();
+    onClose();
   }
 
   return (
     <form className="card card-body" onSubmit={submit}>
-      <h2>Tambah wilayah</h2>
+      <h2>{area ? `Ubah ${area.area}` : "Tambah wilayah"}</h2>
       <div className="form-row">
         <label className="field">
           Nama
@@ -161,6 +188,8 @@ function AreaForm() {
             className="input"
             name="name"
             placeholder="RT 04"
+            defaultValue={area?.area}
+            autoFocus={area !== undefined}
             required
             pattern=".*\S.*"
           />
@@ -171,7 +200,7 @@ function AreaForm() {
             className="input"
             name="start"
             type="time"
-            defaultValue="07:00"
+            defaultValue={area?.start ?? "07:00"}
             required
           />
         </label>
@@ -181,7 +210,7 @@ function AreaForm() {
             className="input"
             name="end"
             type="time"
-            defaultValue="09:00"
+            defaultValue={area?.end ?? "09:00"}
             required
           />
         </label>
@@ -193,7 +222,7 @@ function AreaForm() {
             type="number"
             min="0"
             step="500"
-            defaultValue="10000"
+            defaultValue={area?.weeklyFee ?? 10000}
             required
           />
         </label>
@@ -202,9 +231,15 @@ function AreaForm() {
           className="button button-primary"
           disabled={busy}
         >
-          Tambah
+          {area ? "Simpan" : "Tambah"}
         </button>
+        {area && (
+          <button type="button" className="button" onClick={onClose}>
+            Batal
+          </button>
+        )}
       </div>
+      {area && <p>Iuran baru berlaku mulai tagihan minggu berikutnya.</p>}
     </form>
   );
 }

@@ -14,6 +14,10 @@ abstract interface class ResidentRepository {
   });
 
   Future<void> requestCashPayment(int weeks);
+
+  /// Memberi tahu petugas bahwa rumah bermasalah sudah bisa diangkut.
+  Future<void> requestRepickup();
+
   Future<void> sendMessage(String text);
   Future<void> markNoticesRead(List<String> ids);
   Future<void> setReminder(Reminder reminder, {required bool enabled});
