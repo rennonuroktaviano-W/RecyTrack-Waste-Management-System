@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { useAdmin } from "@/hooks/use-admin";
+import { sendMessage } from "@/services/admin-service";
 
 import styles from "./inbox.module.css";
 import { PageHeader } from "./page-header";
@@ -43,12 +44,13 @@ export function Inbox() {
             <header>
               <h2>{active.name}</h2>
               <p className="muted">
-                {active.address}, {active.area}
+                {active.address}
+                {active.area && `, ${active.area}`}
               </p>
             </header>
             <ol className={styles.messages} aria-live="polite">
-              {(state.messages[active.id] ?? []).map((message, index) => (
-                <li key={index} data-from={message.from}>
+              {(state.messages[active.id] ?? []).map((message) => (
+                <li key={message.id} data-from={message.from}>
                   <span className="sr-only">
                     {message.from === "admin" ? "Admin: " : `${active.name}: `}
                   </span>
@@ -67,13 +69,13 @@ export function Inbox() {
 }
 
 function ReplyForm({ residentId }: { residentId: string }) {
-  const { dispatch } = useAdmin();
+  const { busy, run } = useAdmin();
   const [text, setText] = useState("");
 
-  function send(event: FormEvent) {
+  async function send(event: FormEvent) {
     event.preventDefault();
-    dispatch({ type: "sendMessage", residentId, text });
-    setText("");
+    const body = text.trim();
+    if (body && (await run(() => sendMessage(residentId, body)))) setText("");
   }
 
   return (
@@ -82,10 +84,15 @@ function ReplyForm({ residentId }: { residentId: string }) {
         className="input"
         aria-label="Tulis balasan"
         placeholder="Tulis balasan"
+        maxLength={2000}
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
-      <button type="submit" className="button button-primary">
+      <button
+        type="submit"
+        className="button button-primary"
+        disabled={busy}
+      >
         Kirim
       </button>
     </form>

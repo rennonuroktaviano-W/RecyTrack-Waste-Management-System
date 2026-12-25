@@ -1,28 +1,54 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+
+import { signIn } from "@/services/admin-service";
 
 import styles from "./login-form.module.css";
 
-/** Belum ada autentikasi. Isian hanya diperiksa formatnya dan tidak dikirim. */
+const messages: Record<string, string> = {
+  invalid_credentials: "Email atau kata sandi salah.",
+  email_not_confirmed: "Email ini belum dikonfirmasi.",
+  over_request_rate_limit: "Terlalu banyak percobaan. Tunggu sebentar.",
+};
+
 export function LoginForm() {
   const router = useRouter();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  function signIn(event: FormEvent) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    router.push("/");
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setBusy(true);
+    setError("");
+    try {
+      await signIn(String(data.get("email")), String(data.get("password")));
+      form.reset();
+      router.replace("/");
+    } catch (cause) {
+      const { code } = cause as { code?: string };
+      setError(
+        messages[code ?? ""] ?? "Belum bisa masuk. Periksa koneksi internet.",
+      );
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
-    <form className={styles.form} onSubmit={signIn}>
+    // method post: jika JavaScript belum siap, kata sandi tidak masuk ke URL.
+    <form className={styles.form} method="post" onSubmit={submit}>
       <h1>Masuk sebagai admin</h1>
       <label className="field">
         Email
         <input
           className="input"
+          name="email"
           type="email"
-          autoComplete="off"
+          autoComplete="username"
           placeholder="nama@contoh.id"
           required
         />
@@ -31,17 +57,24 @@ export function LoginForm() {
         Kata sandi
         <input
           className="input"
+          name="password"
           type="password"
-          autoComplete="off"
+          autoComplete="current-password"
           required
         />
       </label>
-      <button type="submit" className="button button-primary">
-        Masuk
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
+      <button
+        type="submit"
+        className="button button-primary"
+        disabled={busy}
+      >
+        {busy ? "Memeriksa..." : "Masuk"}
       </button>
-      <p className="muted">
-        Mode contoh: isi apa saja, jangan pakai kata sandi asli.
-      </p>
     </form>
   );
 }

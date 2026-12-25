@@ -1,5 +1,5 @@
 .day {
-  width: 72px;
+  width: 48px;
   height: 44px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -8,7 +8,19 @@
   cursor: pointer;
 }
 
-.day:hover,
+.day:disabled {
+  cursor: default;
+}
+
+.detail {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.day:hover:enabled,
 .day[aria-pressed="true"] {
   border-color: var(--ink);
 }

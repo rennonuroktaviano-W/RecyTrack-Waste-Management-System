@@ -1,7 +1,7 @@
 interface SwitchRowProps {
   label: string;
   checked: boolean;
-  onChange: () => void;
+  onChange: (checked: boolean) => void;
 }
 
 export function SwitchRow({ label, checked, onChange }: SwitchRowProps) {
@@ -12,7 +12,7 @@ export function SwitchRow({ label, checked, onChange }: SwitchRowProps) {
         type="checkbox"
         role="switch"
         checked={checked}
-        onChange={onChange}
+        onChange={(event) => onChange(event.target.checked)}
       />
     </label>
   );

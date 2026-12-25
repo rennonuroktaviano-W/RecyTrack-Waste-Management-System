@@ -1,102 +1,167 @@
-import type { Account, AdminState, AlertSetting } from "@/types/admin";
+import type {
+  AdminRows,
+  AdminState,
+  BillStatus,
+  Message,
+  Notice,
+  NoticeKind,
+} from "@/types/admin";
+import { formatDateTime } from "../utils/format.ts";
 
-export type AdminAction =
-  | { type: "verifyResident"; id: string }
-  | { type: "toggleDay"; area: string; day: number }
-  | { type: "remind"; residentId: string }
-  | { type: "confirmCash"; residentId: string }
-  | { type: "sendMessage"; residentId: string; text: string }
-  | { type: "readNotice"; id: string }
-  | { type: "readAllNotices" }
-  | { type: "toggleAlert"; alert: AlertSetting }
-  | { type: "saveAccount"; account: Account }
-  | { type: "reset"; state: AdminState };
+export const noticeKinds: Record<NoticeKind, string> = {
+  problem: "Petugas melapor masalah",
+  resident: "Rumah perlu diverifikasi",
+  bill: "Pembayaran tunai masuk",
+  message: "Pesan dari warga",
+};
 
-export function adminReducer(
-  state: AdminState,
-  action: AdminAction,
-): AdminState {
-  switch (action.type) {
-    case "verifyResident":
-      return {
-        ...state,
-        residents: state.residents.map((resident) =>
-          resident.id === action.id ? { ...resident, verified: true } : resident,
-        ),
-      };
-    case "toggleDay":
-      return {
-        ...state,
-        schedules: state.schedules.map((schedule) =>
-          schedule.area === action.area
-            ? {
-                ...schedule,
-                days: schedule.days.map((on, day) =>
-                  day === action.day ? !on : on,
-                ),
-              }
-            : schedule,
-        ),
-      };
-    case "remind":
-      return {
-        ...state,
-        bills: state.bills.map((bill) =>
-          bill.residentId === action.residentId && bill.status === "late"
-            ? { ...bill, reminded: true }
-            : bill,
-        ),
-      };
-    case "confirmCash":
-      return {
-        ...state,
-        bills: state.bills.map((bill) =>
-          bill.residentId === action.residentId && bill.status === "cash"
-            ? { ...bill, status: "paid" }
-            : bill,
-        ),
-      };
-    case "sendMessage": {
-      const text = action.text.trim();
-      if (!text) return state;
-      const thread = state.messages[action.residentId] ?? [];
-      return {
-        ...state,
-        messages: {
-          ...state.messages,
-          [action.residentId]: [...thread, { from: "admin", text }],
-        },
-      };
-    }
-    case "readNotice":
-      return {
-        ...state,
-        notices: state.notices.map((notice) =>
-          notice.id === action.id ? { ...notice, read: true } : notice,
-        ),
-      };
-    case "readAllNotices":
-      return {
-        ...state,
-        notices: state.notices.map((notice) => ({ ...notice, read: true })),
-      };
-    case "toggleAlert":
-      return {
-        ...state,
-        alerts: {
-          ...state.alerts,
-          [action.alert]: !state.alerts[action.alert],
-        },
-      };
-    case "saveAccount":
-      return { ...state, account: action.account };
-    case "reset":
-      return action.state;
-  }
+const methods = { qris: "QRIS", transfer: "Transfer", cash: "Tunai" };
+
+const isNoticeKind = (kind: string): kind is NoticeKind =>
+  Object.hasOwn(noticeKinds, kind);
+
+const noticeHref = (kind: NoticeKind, target: string | null) =>
+  ({
+    problem: `/pesan?warga=${target}`,
+    message: `/pesan?warga=${target}`,
+    resident: "/warga",
+    bill: "/iuran?status=cash",
+  })[kind];
+
+function billStatus(payment?: AdminRows["payments"][number]): BillStatus {
+  if (!payment) return "late";
+  if (payment.status === "paid") return "paid";
+  return payment.method === "cash" ? "cash" : "waiting";
 }
 
-export function countStops(state: AdminState) {
+/** Mengubah baris database menjadi data siap tampil. */
+export function toAdminState(rows: AdminRows, userId: string): AdminState {
+  const profiles = new Map(rows.profiles.map((row) => [row.id, row]));
+  const areas = new Map(rows.areas.map((row) => [row.id, row]));
+  const houses = new Map(rows.houses.map((row) => [row.id, row]));
+  const payments = new Map(rows.payments.map((row) => [row.id, row]));
+  const nameOf = (id: string) => profiles.get(id)?.full_name || "Tanpa nama";
+  const me = profiles.get(userId);
+
+  const residents = rows.houses
+    .map((house) => ({
+      id: house.resident_id,
+      houseId: house.id,
+      name: nameOf(house.resident_id),
+      address: house.address,
+      area: areas.get(house.area_id ?? "")?.name ?? null,
+      verified: house.verified_at !== null,
+      latitude: house.latitude,
+      longitude: house.longitude,
+    }))
+    .sort(
+      (a, b) =>
+        Number(a.verified) - Number(b.verified) || a.name.localeCompare(b.name),
+    );
+
+  const stops = rows.pickups
+    .flatMap((pickup) => {
+      const house = houses.get(pickup.house_id);
+      return house ? [{ pickup, house }] : [];
+    })
+    .sort(
+      (a, b) =>
+        (a.house.route_order ?? Infinity) - (b.house.route_order ?? Infinity) ||
+        a.house.address.localeCompare(b.house.address, "id", { numeric: true }),
+    )
+    .map(({ pickup, house }) => ({
+      id: pickup.id,
+      residentId: house.resident_id,
+      areaId: house.area_id ?? "",
+      latitude: house.latitude,
+      longitude: house.longitude,
+      status: pickup.status,
+      problem: pickup.problem,
+    }));
+
+  const bills = rows.bills
+    .map((bill) => {
+      const payment = payments.get(bill.payment_id ?? "");
+      return {
+        id: bill.id,
+        residentId: houses.get(bill.house_id)?.resident_id ?? "",
+        weekStart: bill.week_start,
+        amount: bill.amount,
+        method: payment ? methods[payment.method] : null,
+        status: billStatus(payment),
+        reminded: bill.reminded_at !== null,
+        paymentId: bill.payment_id,
+      };
+    })
+    .sort((a, b) => b.weekStart.localeCompare(a.weekStart));
+
+  const schedules = rows.areas
+    .map((area) => {
+      const own = rows.schedules.filter((row) => row.area_id === area.id);
+      const officerId = own[0]?.officer_id ?? null;
+      return {
+        areaId: area.id,
+        area: area.name,
+        hours: `${area.pickup_start.slice(0, 5)}–${area.pickup_end.slice(0, 5)}`,
+        weeklyFee: area.weekly_fee,
+        officerId,
+        officer: officerId && nameOf(officerId),
+        days: Array.from({ length: 7 }, (_, day) =>
+          own.some((row) => row.weekday === day + 1),
+        ),
+      };
+    })
+    .sort((a, b) => a.area.localeCompare(b.area, "id", { numeric: true }));
+
+  const messages: Record<string, Message[]> = {};
+  for (const row of rows.messages) {
+    (messages[row.resident_id] ??= []).push({
+      id: row.id,
+      from: row.sender_id === row.resident_id ? "resident" : "admin",
+      text: row.body,
+    });
+  }
+
+  const notices = rows.notifications.flatMap((row): Notice[] =>
+    isNoticeKind(row.kind)
+      ? [
+          {
+            id: row.id,
+            kind: row.kind,
+            title: row.title,
+            body: row.body,
+            when: formatDateTime(row.created_at),
+            href: noticeHref(row.kind, row.target_id),
+            read: row.read_at !== null,
+          },
+        ]
+      : [],
+  );
+
+  return {
+    account: {
+      id: userId,
+      name: me?.full_name ?? "",
+      role: me?.title ?? "",
+    },
+    residents,
+    officers: rows.profiles
+      .filter((row) => row.role === "officer")
+      .map((row) => ({ id: row.id, name: nameOf(row.id) })),
+    stops,
+    bills,
+    schedules,
+    messages,
+    notices,
+    mutedKinds: rows.settings
+      .filter((row) => !row.enabled)
+      .map((row) => row.kind)
+      .filter(isNoticeKind),
+  };
+}
+
+export function countStops(stops: AdminState["stops"]) {
   const count = { done: 0, pending: 0, problem: 0 };
-  for (const stop of state.stops) count[stop.status] += 1;
+  for (const stop of stops) count[stop.status] += 1;
   return count;
 }

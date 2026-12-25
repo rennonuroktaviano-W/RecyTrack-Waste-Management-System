@@ -25,7 +25,10 @@
 
 Supabase. Tabel dan hak akses dijelaskan di [database/README.md](database/README.md).
 
+## Peta
+
+OpenStreetMap. Gratis dan tanpa kunci, cocok untuk pemakaian kecil. Jika pengguna sudah banyak, perlu penyedia peta berbayar.
+
 ## Belum ditentukan
 
-- Penyedia peta.
 - Penyedia pembayaran dan pengiriman kode WhatsApp.

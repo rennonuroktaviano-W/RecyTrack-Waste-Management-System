@@ -41,3 +41,21 @@ Buka **Connect** di project, lalu salin:
 - **Publishable key**, diawali `sb_publishable_`. Kunci ini memang boleh ada di aplikasi.
 
 Jangan bagikan **secret key** (`sb_secret_`), kunci lama `service_role`, atau kata sandi database. Secret key dan `service_role` melewati semua hak akses.
+
+## 5. Pasang notifikasi dan penjadwal
+
+Di SQL Editor, jalankan [notifikasi.sql](notifikasi.sql), lalu [penjadwal.sql](penjadwal.sql). Masing-masing cukup sekali.
+
+## 6. Buat akun admin
+
+1. Buka **Authentication > Users**, lalu pilih **Add user > Create new user**.
+2. Isi email dan kata sandi admin, lalu centang **Auto Confirm User**.
+3. Di SQL Editor, ganti emailnya lalu jalankan:
+
+```sql
+update public.profiles
+set role = 'admin', full_name = 'Nama Pengurus'
+where id = (select id from auth.users where email = 'email-admin@contoh.id');
+```
+
+Untuk petugas, langkahnya sama dengan nomor HP dan `role = 'officer'`.

@@ -4,15 +4,16 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 import { useAdmin } from "@/hooks/use-admin";
-import { WEEKLY_FEE } from "@/services/sample-data";
+import { finishCashPayment, remindBill } from "@/services/admin-service";
 import type { Bill, BillStatus } from "@/types/admin";
-import { formatRupiah } from "@/utils/format";
+import { formatRupiah, formatShortDate } from "@/utils/format";
 
 import { PageHeader } from "./page-header";
 
 const statuses: Record<BillStatus, { label: string; color: string }> = {
   late: { label: "Belum bayar", color: "#ffbfd0" },
   cash: { label: "Cek tunai", color: "#ffe27a" },
+  waiting: { label: "Diproses", color: "#cdefff" },
   paid: { label: "Lunas", color: "#b5f5d3" },
 };
 
@@ -28,8 +29,8 @@ export function BillTable() {
   return (
     <>
       <PageHeader
-        title="Iuran minggu ini"
-        description={`${formatRupiah(WEEKLY_FEE)} per rumah, jatuh tempo hari Minggu.`}
+        title="Iuran warga"
+        description="Delapan minggu terakhir, jatuh tempo tiap hari Minggu."
         color="pink"
         illustration="bin_green"
       >
@@ -46,14 +47,19 @@ export function BillTable() {
         </nav>
       </PageHeader>
       {bills.length === 0 ? (
-        <p>Tidak ada iuran dengan status ini.</p>
+        <p>
+          {isStatus
+            ? "Tidak ada iuran dengan status ini."
+            : "Belum ada iuran. Iuran dibuat otomatis untuk rumah terverifikasi."}
+        </p>
       ) : (
         <div className="card table-wrap">
           <table className="table">
             <thead>
               <tr>
                 <th scope="col">Nama</th>
-                <th scope="col">Alamat</th>
+                <th scope="col">Minggu</th>
+                <th scope="col">Jumlah</th>
                 <th scope="col">Cara bayar</th>
                 <th scope="col">Status</th>
                 <th scope="col">Tindakan</th>
@@ -61,9 +67,10 @@ export function BillTable() {
             </thead>
             <tbody>
               {bills.map((bill) => (
-                <tr key={bill.residentId}>
+                <tr key={bill.id}>
                   <th scope="row">{residentOf.get(bill.residentId)?.name}</th>
-                  <td>{residentOf.get(bill.residentId)?.address}</td>
+                  <td>{formatShortDate(bill.weekStart)}</td>
+                  <td>{formatRupiah(bill.amount)}</td>
                   <td>{bill.method ?? "-"}</td>
                   <td>
                     <span
@@ -107,24 +114,36 @@ function FilterLink({
 }
 
 function BillAction({ bill }: { bill: Bill }) {
-  const { dispatch } = useAdmin();
-  const { residentId } = bill;
-  if (bill.status === "cash")
+  const { busy, run } = useAdmin();
+  const { paymentId } = bill;
+  if (bill.status === "cash" && paymentId)
     return (
-      <button
-        type="button"
-        className="button"
-        onClick={() => dispatch({ type: "confirmCash", residentId })}
-      >
-        Konfirmasi
-      </button>
+      <div className="button-row">
+        <button
+          type="button"
+          className="button button-primary"
+          disabled={busy}
+          onClick={() => run(() => finishCashPayment(paymentId, true))}
+        >
+          Diterima
+        </button>
+        <button
+          type="button"
+          className="button"
+          disabled={busy}
+          onClick={() => run(() => finishCashPayment(paymentId, false))}
+        >
+          Batalkan
+        </button>
+      </div>
     );
   if (bill.status === "late" && !bill.reminded)
     return (
       <button
         type="button"
         className="button"
-        onClick={() => dispatch({ type: "remind", residentId })}
+        disabled={busy}
+        onClick={() => run(() => remindBill(bill.id))}
       >
         Ingatkan
       </button>

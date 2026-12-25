@@ -9,3 +9,8 @@
 .form button {
   min-height: 52px;
 }
+
+.error {
+  color: var(--danger);
+  font-weight: 600;
+}

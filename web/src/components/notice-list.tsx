@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { useAdmin } from "@/hooks/use-admin";
+import { markNoticesRead } from "@/services/admin-service";
 import type { NoticeKind } from "@/types/admin";
 
 import { Icon, type IconName } from "./icon";
@@ -17,8 +18,11 @@ const looks: Record<NoticeKind, { icon: IconName; color: string }> = {
 };
 
 export function NoticeList() {
-  const { state, dispatch } = useAdmin();
-  const unread = state.notices.filter((notice) => !notice.read).length;
+  const { state, busy, run } = useAdmin();
+  const unreadIds = state.notices
+    .filter((notice) => !notice.read)
+    .map((notice) => notice.id);
+  const unread = unreadIds.length;
   return (
     <>
       <PageHeader
@@ -31,7 +35,8 @@ export function NoticeList() {
           <button
             type="button"
             className="button"
-            onClick={() => dispatch({ type: "readAllNotices" })}
+            disabled={busy}
+            onClick={() => run(() => markNoticesRead(unreadIds))}
           >
             Tandai semua dibaca
           </button>
@@ -44,7 +49,9 @@ export function NoticeList() {
               href={notice.href}
               className={styles.notice}
               style={{ background: looks[notice.kind].color }}
-              onClick={() => dispatch({ type: "readNotice", id: notice.id })}
+              onClick={() => {
+                if (!notice.read) void run(() => markNoticesRead([notice.id]));
+              }}
             >
               <span className={styles.icon}>
                 <Icon name={looks[notice.kind].icon} />

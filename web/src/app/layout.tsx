@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Baloo_2, Plus_Jakarta_Sans } from "next/font/google";
 
-import { AdminProvider } from "@/hooks/use-admin";
-
 import "./globals.css";
 
 const display = Baloo_2({ variable: "--font-display", subsets: ["latin"] });
@@ -22,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="id" className={`${display.variable} ${body.variable}`}>
       <body>
-        <AdminProvider>{children}</AdminProvider>
+        {children}
       </body>
     </html>
   );

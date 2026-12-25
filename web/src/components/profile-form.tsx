@@ -1,25 +1,20 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { useAdmin } from "@/hooks/use-admin";
-import { sampleState } from "@/services/sample-data";
-import type { AlertSetting } from "@/types/admin";
+import { noticeKinds } from "@/lib/admin-state";
+import { saveAccount, setNoticeEnabled } from "@/services/admin-service";
+import type { NoticeKind } from "@/types/admin";
 
 import { Icon } from "./icon";
 import { PageHeader } from "./page-header";
 import { SwitchRow } from "./switch-row";
 
-const alerts: [AlertSetting, string][] = [
-  ["problem", "Petugas melapor masalah"],
-  ["resident", "Warga baru mendaftar"],
-  ["cash", "Pembayaran tunai masuk"],
-];
+const kinds = Object.entries(noticeKinds) as [NoticeKind, string][];
 
 export function ProfileForm() {
-  const { state, dispatch } = useAdmin();
-  const router = useRouter();
+  const { state, busy, run, leave } = useAdmin();
   const [account, setAccount] = useState(state.account);
   const [saved, setSaved] = useState(false);
 
@@ -28,22 +23,19 @@ export function ProfileForm() {
     setSaved(false);
   }
 
-  function save(event: FormEvent) {
+  async function save(event: FormEvent) {
     event.preventDefault();
-    dispatch({ type: "saveAccount", account });
-    setSaved(true);
-  }
-
-  function signOut() {
-    dispatch({ type: "reset", state: sampleState });
-    router.push("/masuk");
+    const { id, name, role } = account;
+    setSaved(await run(() => saveAccount(id, name.trim(), role.trim())));
   }
 
   return (
     <>
       <PageHeader
         title="Profil"
-        description={`${state.account.name}, ${state.account.role}`}
+        description={[state.account.name, state.account.role]
+          .filter(Boolean)
+          .join(", ")}
         color="green"
         illustration="bin_yellow"
       />
@@ -55,6 +47,7 @@ export function ProfileForm() {
             <input
               className="input"
               required
+              maxLength={100}
               value={account.name}
               onChange={(event) => change("name", event.target.value)}
             />
@@ -64,11 +57,16 @@ export function ProfileForm() {
             <input
               className="input"
               required
+              maxLength={100}
               value={account.role}
               onChange={(event) => change("role", event.target.value)}
             />
           </label>
-          <button type="submit" className="button button-primary">
+          <button
+            type="submit"
+            className="button button-primary"
+            disabled={busy}
+          >
             Simpan
           </button>
           <p role="status">{saved && "Perubahan tersimpan."}</p>
@@ -76,19 +74,21 @@ export function ProfileForm() {
         <section className="card card-body">
           <h2>Kabari saya</h2>
           <div>
-            {alerts.map(([alert, label]) => (
+            {kinds.map(([kind, label]) => (
               <SwitchRow
-                key={alert}
+                key={kind}
                 label={label}
-                checked={state.alerts[alert]}
-                onChange={() => dispatch({ type: "toggleAlert", alert })}
+                checked={!state.mutedKinds.includes(kind)}
+                onChange={(enabled) =>
+                  run(() => setNoticeEnabled(state.account.id, kind, enabled))
+                }
               />
             ))}
           </div>
           <button
             type="button"
             className="button button-danger"
-            onClick={signOut}
+            onClick={leave}
           >
             <Icon name="logout" size={20} />
             Keluar

@@ -1,6 +1,6 @@
 # Database
 
-Database yang dipilih: **Supabase** (PostgreSQL). Tabel dan hak akses sudah terpasang di project `recytrack` (Singapore) sejak 25 Desember 2026. Aplikasi belum disambungkan dan masih memakai data contoh.
+Database yang dipilih: **Supabase** (PostgreSQL). Tabel dan hak akses sudah terpasang di project `recytrack` (Singapore) sejak 25 Desember 2026. Web Admin sudah tersambung. Aplikasi Warga dan Petugas masih memakai data contoh.
 
 SQL lengkapnya ada di [rancangan.sql](rancangan.sql). Cara memasangnya ada di [panduan-project.md](panduan-project.md).
 
@@ -64,10 +64,13 @@ Tanpa login, tidak ada data yang bisa dibaca.
 
 99 pengecekan boleh dan ditolak untuk warga, petugas, admin, server, dan pengunjung tanpa login sudah lolos di PostgreSQL sementara (PGlite), dengan bagian Auth dan Storage ditiru. Setelah itu 38 pengecekan inti lolos di project Supabase lewat [uji-hak-akses.sql](uji-hak-akses.sql). Jalankan lagi setiap kali tabel atau hak akses berubah.
 
+## Berkas tambahan
+
+- [notifikasi.sql](notifikasi.sql): notifikasi otomatis untuk admin dan warga.
+- [penjadwal.sql](penjadwal.sql): membuat daftar angkut dan iuran setiap hari pukul 00.05 WIB. Tanpa ini, daftar angkut tidak pernah terisi.
+
 ## Yang belum termasuk
 
-- Pembuat notifikasi otomatis, selain pengingat iuran dari admin.
-- Penjadwal harian dan mingguan. Fungsinya sudah ada: `create_daily_pickups` dan `create_weekly_bills`.
 - Penyedia pembayaran.
 - Penghapusan akun dan lama penyimpanan foto serta data warga.
 

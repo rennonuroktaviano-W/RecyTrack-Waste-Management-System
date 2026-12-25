@@ -1,17 +1,20 @@
 # RecyTrack Web Admin
 
-Web Next.js untuk pengurus. Semua datanya masih contoh dan kembali ke awal saat halaman dimuat ulang.
+Web Next.js untuk pengurus, tersambung ke Supabase.
 
-Belum ada autentikasi: halaman masuk hanya tampilan dan semua halaman bisa dibuka langsung. Jangan dipasang di internet dengan data warga asli.
+Login memakai email dan kata sandi. Hanya akun dengan peran `admin` yang bisa membuka datanya, dan aturan itu dijaga di database. Data disegarkan setiap 30 detik.
 
 ## Menjalankan
+
+1. Salin `.env.example` menjadi `.env.local`, lalu isi alamat dan publishable key dari Supabase.
+2. Jalankan:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Buka `http://localhost:3000`. Halaman masuk ada di `/masuk`.
+Buka `http://localhost:3000`. Cara membuat akun admin ada di [panduan Supabase](../docs/database/panduan-project.md).
 
 ## Struktur
 
@@ -19,13 +22,13 @@ Buka `http://localhost:3000`. Halaman masuk ada di `/masuk`.
 src/app/         Rute, layout, dan metadata
 src/components/  Komponen halaman dan komponen bersama
 src/hooks/       Akses state admin
-src/lib/         Aturan perubahan state dan tesnya
-src/services/    Data contoh
+src/lib/         Pengolahan data dan tesnya
+src/services/    Supabase: login, baca, dan ubah data
 src/types/       Tipe data
-src/utils/       Format rupiah
+src/utils/       Format rupiah dan tanggal
 ```
 
-Untuk menyambungkan API, ganti isi `src/services/sample-data.ts` dan pemakaiannya di `src/hooks/use-admin.tsx`. Variabel `NEXT_PUBLIC_API_URL` di `.env.example` disiapkan untuk itu dan belum dipakai.
+Peta memakai Leaflet dan OpenStreetMap, tanpa kunci API.
 
 ## Pemeriksaan
 

@@ -247,3 +247,38 @@
 - Mencatat pemasangan database di Supabase
 
 ---
+
+### Project: RecyTrack
+**Modul/Halaman:** Web Admin tersambung ke Supabase
+
+**Ringkasan:** Mengganti data contoh Web Admin dengan login dan data dari Supabase. Diuji dengan tiruan Supabase lokal; belum diuji dengan akun admin asli.
+
+#### Fixed
+- [x] Memperbaiki halaman masuk yang macet dan menyimpan isian setelah keluar
+
+#### Add
+- [x] Menambahkan login admin dengan email dan kata sandi
+- [x] Menambahkan formulir wilayah dan pilihan petugas
+- [x] Menambahkan peta OpenStreetMap dengan titik rumah
+
+#### UI Update
+- [x] Menampilkan iuran delapan minggu terakhir beserta jumlahnya
+- [x] Menambahkan tampilan saat data kosong, sedang dimuat, dan gagal dimuat
+
+#### Logic Update
+- [x] Menolak akun yang bukan admin dan pengunjung tanpa login
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- [x] Menulis dan menguji notifikasi otomatis di database sementara
+- [x] Menulis penjadwal harian; belum dipasang
+
+#### Integration Update
+- [x] Menyambungkan warga, jadwal, iuran, pesan, notifikasi, dan profil ke Supabase
+
+**Commit terkait:**
+- Menyambungkan Web Admin ke Supabase
+
+---

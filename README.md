@@ -8,8 +8,8 @@ Layanan angkut sampah rumah tangga. Warga mendaftarkan titik rumah dan membayar 
 |---|---|---|
 | Aplikasi Warga | Flutter | Semua layar sudah ada, memakai data contoh |
 | Aplikasi Petugas | Flutter | Semua layar sudah ada, memakai data contoh |
-| Web Admin | Next.js | Semua halaman sudah ada, memakai data contoh |
-| Backend dan database | Supabase | [Tabel dan hak akses](docs/database/README.md) sudah terpasang, aplikasi belum disambungkan |
+| Web Admin | Next.js | Tersambung ke Supabase |
+| Backend dan database | Supabase | [Tabel dan hak akses](docs/database/README.md) sudah terpasang, baru Web Admin yang tersambung |
 
 ## Struktur
 
@@ -19,11 +19,13 @@ flutter/   Aplikasi Warga dan Petugas
 docs/      Dokumentasi
 ```
 
-Ketiga aplikasi belum saling terhubung. Perubahan di satu aplikasi tidak muncul di aplikasi lain sampai ada backend.
+Aplikasi Warga dan Petugas masih memakai data contoh, jadi belum terhubung dengan Web Admin.
 
 ## Menjalankan Web Admin
 
 Butuh Node.js 22.18 atau lebih baru.
+
+Isi dulu `web/.env.local` sesuai [web/README.md](web/README.md).
 
 ```bash
 cd web

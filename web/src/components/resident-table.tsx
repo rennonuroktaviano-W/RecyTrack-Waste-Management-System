@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { useAdmin } from "@/hooks/use-admin";
+import { verifyHouse } from "@/services/admin-service";
+import type { Resident } from "@/types/admin";
 
 import { PageHeader } from "./page-header";
 
 export function ResidentTable() {
-  const { state, dispatch } = useAdmin();
+  const { state } = useAdmin();
   const [query, setQuery] = useState("");
   const keyword = query.trim().toLowerCase();
   const residents = state.residents.filter((resident) =>
@@ -34,7 +36,11 @@ export function ResidentTable() {
         </label>
       </PageHeader>
       {residents.length === 0 ? (
-        <p>Tidak ada warga yang cocok. Coba kata lain.</p>
+        <p>
+          {state.residents.length === 0
+            ? "Belum ada warga yang mendaftarkan rumah."
+            : "Tidak ada warga yang cocok. Coba kata lain."}
+        </p>
       ) : (
         <div className="card table-wrap">
           <table className="table">
@@ -42,8 +48,8 @@ export function ResidentTable() {
               <tr>
                 <th scope="col">Nama</th>
                 <th scope="col">Alamat</th>
-                <th scope="col">Wilayah</th>
                 <th scope="col">Titik rumah</th>
+                <th scope="col">Status</th>
                 <th scope="col">Tindakan</th>
               </tr>
             </thead>
@@ -51,8 +57,20 @@ export function ResidentTable() {
               {residents.map((resident) => (
                 <tr key={resident.id}>
                   <th scope="row">{resident.name}</th>
-                  <td>{resident.address}</td>
-                  <td>{resident.area}</td>
+                  <td>
+                    {resident.address}
+                    {resident.area && `, ${resident.area}`}
+                  </td>
+                  <td>
+                    <a
+                      className="link"
+                      href={`https://www.openstreetmap.org/?mlat=${resident.latitude}&mlon=${resident.longitude}#map=19/${resident.latitude}/${resident.longitude}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Lihat di peta
+                    </a>
+                  </td>
                   <td>
                     <span
                       className="chip"
@@ -72,15 +90,7 @@ export function ResidentTable() {
                         Kirim pesan
                       </Link>
                     ) : (
-                      <button
-                        type="button"
-                        className="button button-primary"
-                        onClick={() =>
-                          dispatch({ type: "verifyResident", id: resident.id })
-                        }
-                      >
-                        Verifikasi
-                      </button>
+                      <VerifyForm resident={resident} />
                     )}
                   </td>
                 </tr>
@@ -90,5 +100,46 @@ export function ResidentTable() {
         </div>
       )}
     </>
+  );
+}
+
+function VerifyForm({ resident }: { resident: Resident }) {
+  const { state, busy, run } = useAdmin();
+  const [areaId, setAreaId] = useState("");
+  if (state.schedules.length === 0)
+    return (
+      <Link className="link" href="/jadwal">
+        Tambah wilayah dulu
+      </Link>
+    );
+  return (
+    <form
+      className="button-row"
+      action={async () => {
+        await run(() => verifyHouse(resident.houseId, areaId));
+      }}
+    >
+      <select
+        className="button"
+        aria-label={`Wilayah untuk ${resident.name}`}
+        required
+        value={areaId}
+        onChange={(event) => setAreaId(event.target.value)}
+      >
+        <option value="">Pilih wilayah</option>
+        {state.schedules.map((schedule) => (
+          <option key={schedule.areaId} value={schedule.areaId}>
+            {schedule.area}
+          </option>
+        ))}
+      </select>
+      <button
+        type="submit"
+        className="button button-primary"
+        disabled={busy || !areaId}
+      >
+        Verifikasi
+      </button>
+    </form>
   );
 }
