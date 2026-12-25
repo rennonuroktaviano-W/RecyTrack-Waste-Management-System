@@ -1,0 +1,14 @@
+.day {
+  width: 72px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.day:hover,
+.day[aria-pressed="true"] {
+  border-color: var(--ink);
+}

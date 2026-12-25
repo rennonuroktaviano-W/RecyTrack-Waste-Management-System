@@ -1,0 +1,90 @@
+.inbox {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2.6fr);
+  overflow: hidden;
+}
+
+.threads {
+  border-right: 1px solid var(--line);
+}
+
+.threads a {
+  display: block;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.threads a:hover {
+  background: var(--ground);
+}
+
+.threads a[aria-current] {
+  background: #ffe3c7;
+}
+
+.threads span {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.conversation {
+  display: flex;
+  flex-direction: column;
+  min-height: 440px;
+}
+
+.conversation header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  list-style: none;
+}
+
+.messages li {
+  align-self: flex-start;
+  max-width: min(420px, 85%);
+  padding: 11px 15px;
+  border-radius: 14px;
+  background: #e3eaff;
+  overflow-wrap: anywhere;
+}
+
+.messages li[data-from="admin"] {
+  align-self: flex-end;
+  background: var(--blue);
+  color: #fff;
+}
+
+.reply {
+  display: flex;
+  gap: 10px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.reply input {
+  margin: 0;
+}
+
+.reply button {
+  min-height: 48px;
+}
+
+@media (max-width: 720px) {
+  .inbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .threads {
+    border-right: 0;
+  }
+}

@@ -85,3 +85,37 @@
 - Menambahkan aplikasi Petugas di Flutter dengan data contoh
 
 ---
+
+### Project: RecyTrack
+**Modul/Halaman:** Web Admin (Next.js)
+
+**Ringkasan:** Membangun semua halaman admin dengan data contoh.
+
+#### Fixed
+- [x] Memperbaiki halaman yang melebar ke samping di layar HP
+- [x] Memperbaiki label petugas yang menutupi titik rumah di layar HP
+
+#### Add
+- [x] Menambahkan halaman masuk, tanpa autentikasi
+- [x] Menambahkan halaman ringkasan, warga, jadwal, iuran, pesan, notifikasi, dan profil
+- [x] Menambahkan 6 tes logika admin
+
+#### UI Update
+- [x] Menerapkan tampilan admin dari prototype untuk layar komputer dan HP
+
+#### Logic Update
+- [x] Menambahkan verifikasi warga, ubah jadwal, pengingat iuran, konfirmasi tunai, dan balas pesan
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menyiapkan `.env.example` untuk alamat API; belum dipakai
+
+**Commit terkait:**
+- Menambahkan Web Admin di Next.js dengan data contoh
+
+---
