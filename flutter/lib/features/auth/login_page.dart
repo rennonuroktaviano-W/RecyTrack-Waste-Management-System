@@ -38,18 +38,11 @@ class LoginPage extends StatelessWidget {
                 padding: const EdgeInsets.all(24),
                 child: PhoneLoginForm(
                   submitLabel: 'Masuk',
-                  onSignedIn: () =>
-                      Navigator.pushReplacementNamed(context, AppRoutes.home),
+                  allowNewAccount: true,
                   phoneFooter: [
-                    const SizedBox(height: 8),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.green,
-                        foregroundColor: AppColors.ink,
-                      ),
-                      onPressed: () =>
-                          Navigator.pushNamed(context, AppRoutes.register),
-                      child: const Text('Belum punya akun? Daftar'),
+                    const Text(
+                      'Belum punya akun? Nomor baru langsung didaftarkan.',
+                      textAlign: TextAlign.center,
                     ),
                     TextButton(
                       onPressed: () =>

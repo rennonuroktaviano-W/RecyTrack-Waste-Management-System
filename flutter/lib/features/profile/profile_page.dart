@@ -2,14 +2,23 @@ import 'package:flutter/material.dart';
 
 import '../../app/routes.dart';
 import '../../app/theme.dart';
+import '../../core/auth_scope.dart';
 import '../../core/resident_scope.dart';
+import '../../shared/models/resident_models.dart';
 import '../../shared/resident_controller.dart';
+import '../../shared/run_action.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
 import '../auth/register_page.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
+
+  Future<void> _signOut(BuildContext context) async {
+    final auth = AuthScope.read(context);
+    if (!await runAction(context, auth.signOut) || !context.mounted) return;
+    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (_) => false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,13 +103,16 @@ class ProfilePage extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 22),
-                Text('Pengingat', style: text.headlineSmall),
+                Text('Notifikasi', style: text.headlineSmall),
                 for (final reminder in Reminder.values)
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(reminder.label),
-                    value: controller.reminders.contains(reminder),
-                    onChanged: (_) => controller.toggleReminder(reminder),
+                    value: controller.isReminderOn(reminder),
+                    onChanged: (enabled) => runAction(
+                      context,
+                      () => controller.setReminder(reminder, enabled: enabled),
+                    ),
                   ),
                 const SizedBox(height: 22),
                 OutlinedButton.icon(
@@ -108,14 +120,7 @@ class ProfilePage extends StatelessWidget {
                     foregroundColor: AppColors.danger,
                     side: const BorderSide(color: AppColors.danger),
                   ),
-                  onPressed: () {
-                    Navigator.pushNamedAndRemoveUntil(
-                      context,
-                      AppRoutes.login,
-                      (_) => false,
-                    );
-                    controller.signOut();
-                  },
+                  onPressed: () => _signOut(context),
                   icon: const Icon(Icons.logout),
                   label: const Text('Keluar'),
                 ),

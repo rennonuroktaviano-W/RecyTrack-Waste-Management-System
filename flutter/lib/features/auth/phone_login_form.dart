@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app/routes.dart';
+import '../../core/auth_scope.dart';
 import '../../core/validators.dart';
+import '../../shared/run_action.dart';
 
 /// Formulir masuk dua langkah: nomor WhatsApp, lalu kode 6 angka.
 class PhoneLoginForm extends StatefulWidget {
   const PhoneLoginForm({
     super.key,
     required this.submitLabel,
-    required this.onSignedIn,
+    required this.allowNewAccount,
     this.phoneFooter = const [],
   });
 
   final String submitLabel;
-  final VoidCallback onSignedIn;
+
+  /// Petugas harus sudah didaftarkan pengurus, warga boleh mendaftar sendiri.
+  final bool allowNewAccount;
 
   /// Isi tambahan di bawah tombol kirim kode.
   final List<Widget> phoneFooter;
@@ -26,6 +31,7 @@ class _PhoneLoginFormState extends State<PhoneLoginForm> {
   final _phone = TextEditingController();
   final _code = TextEditingController();
   bool _codeSent = false;
+  bool _busy = false;
   String? _error;
 
   @override
@@ -35,21 +41,32 @@ class _PhoneLoginFormState extends State<PhoneLoginForm> {
     super.dispose();
   }
 
-  void _sendCode() {
-    final error = validatePhone(_phone.text);
-    setState(() {
-      _error = error;
-      _codeSent = error == null;
-    });
+  Future<bool> _submit(String? error, Future<void> Function() action) async {
+    setState(() => _error = error);
+    if (error != null || _busy) return false;
+    setState(() => _busy = true);
+    final succeeded = await runAction(context, action);
+    if (mounted) setState(() => _busy = false);
+    return succeeded && mounted;
   }
 
-  void _signIn() {
-    final error = validateCode(_code.text);
-    if (error != null) {
-      setState(() => _error = error);
-      return;
-    }
-    widget.onSignedIn();
+  Future<void> _sendCode() async {
+    final auth = AuthScope.read(context);
+    final sent = await _submit(
+      validatePhone(_phone.text),
+      () => auth.sendCode(_phone.text, allowNewAccount: widget.allowNewAccount),
+    );
+    if (sent) setState(() => _codeSent = true);
+  }
+
+  Future<void> _signIn() async {
+    final auth = AuthScope.read(context);
+    final signedIn = await _submit(
+      validateCode(_code.text),
+      () => auth.verifyCode(_phone.text, _code.text),
+    );
+    if (!signedIn || !mounted) return;
+    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.start, (_) => false);
   }
 
   void _changeNumber() => setState(() {
@@ -82,13 +99,16 @@ class _PhoneLoginFormState extends State<PhoneLoginForm> {
         errorText: _error,
       ),
     ),
-    FilledButton(onPressed: _sendCode, child: const Text('Kirim kode')),
+    FilledButton(
+      onPressed: _busy ? null : _sendCode,
+      child: const Text('Kirim kode'),
+    ),
     ...widget.phoneFooter,
   ];
 
   List<Widget> _codeForm(TextTheme text) => [
     Text('Masukkan kode', style: text.headlineLarge),
-    const Text('Mode contoh: kode tidak dikirim. Isi 6 angka apa saja.'),
+    Text('Kode dikirim lewat WhatsApp ke ${_phone.text}.'),
     TextField(
       key: const Key('code'),
       controller: _code,
@@ -105,7 +125,10 @@ class _PhoneLoginFormState extends State<PhoneLoginForm> {
         errorText: _error,
       ),
     ),
-    FilledButton(onPressed: _signIn, child: Text(widget.submitLabel)),
+    FilledButton(
+      onPressed: _busy ? null : _signIn,
+      child: Text(widget.submitLabel),
+    ),
     TextButton(onPressed: _changeNumber, child: const Text('Ganti nomor')),
   ];
 }

@@ -282,3 +282,38 @@
 - Menyambungkan Web Admin ke Supabase
 
 ---
+
+### Project: RecyTrack
+**Modul/Halaman:** Aplikasi Warga tersambung ke Supabase
+
+**Ringkasan:** Mengganti data contoh Warga dengan login kode WhatsApp dan data Supabase. Diuji dengan tiruan Supabase lokal di browser; belum diuji di HP atau dengan kode WhatsApp asli.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan peta OpenStreetMap dan tombol lokasi saat mendaftarkan rumah
+- [x] Menambahkan layar pembuka yang memilih tampilan sesuai peran akun
+
+#### UI Update
+- [x] Menyembunyikan QRIS dan transfer sampai ada penyedia pembayaran
+- [x] Menampilkan keterangan saat rumah belum diverifikasi atau belum ada jadwal
+
+#### Logic Update
+- [x] Menghitung tagihan terlama lebih dulu
+- [x] Mempertahankan isi pesan jika gagal terkirim
+- [x] Memuat ulang data setiap 20 detik
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menyambungkan login, rumah, jadwal, iuran, riwayat, pesan, dan notifikasi Warga
+
+**Commit terkait:**
+- Menyambungkan aplikasi Warga ke Supabase
+
+---

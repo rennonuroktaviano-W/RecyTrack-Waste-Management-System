@@ -6,6 +6,7 @@ import '../features/chat/chat_page.dart';
 import '../features/history/history_page.dart';
 import '../features/home/home_page.dart';
 import '../shared/resident_controller.dart';
+import '../shared/widgets/auto_refresh.dart';
 import 'theme.dart';
 
 class HomeShell extends StatelessWidget {
@@ -21,30 +22,38 @@ class HomeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = ResidentScope.of(context);
-    return Scaffold(
-      body: IndexedStack(
-        index: controller.tab.index,
-        children: const [HomePage(), BillingPage(), HistoryPage(), ChatPage()],
-      ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.line)),
-        ),
-        child: NavigationBar(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.transparent,
-          indicatorColor: _items[controller.tab.index].$4,
-          selectedIndex: controller.tab.index,
-          onDestinationSelected: (index) =>
-              controller.openTab(HomeTab.values[index]),
-          destinations: [
-            for (final (_, label, icon, _) in _items)
-              NavigationDestination(
-                icon: Icon(icon, color: AppColors.muted),
-                selectedIcon: Icon(icon, color: AppColors.ink),
-                label: label,
-              ),
+    return AutoRefresh(
+      onRefresh: controller.refresh,
+      child: Scaffold(
+        body: IndexedStack(
+          index: controller.tab.index,
+          children: const [
+            HomePage(),
+            BillingPage(),
+            HistoryPage(),
+            ChatPage(),
           ],
+        ),
+        bottomNavigationBar: DecoratedBox(
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: AppColors.line)),
+          ),
+          child: NavigationBar(
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
+            indicatorColor: _items[controller.tab.index].$4,
+            selectedIndex: controller.tab.index,
+            onDestinationSelected: (index) =>
+                controller.openTab(HomeTab.values[index]),
+            destinations: [
+              for (final (_, label, icon, _) in _items)
+                NavigationDestination(
+                  icon: Icon(icon, color: AppColors.muted),
+                  selectedIcon: Icon(icon, color: AppColors.ink),
+                  label: label,
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -13,7 +13,7 @@ class HistoryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = ResidentScope.of(context);
-    final history = controller.history;
+    final history = controller.data.history;
     return ListView(
       padding: const EdgeInsets.only(bottom: 20),
       children: [
@@ -30,10 +30,7 @@ class HistoryPage extends StatelessWidget {
               if (history.isEmpty)
                 const Text('Belum ada pengangkutan di rumah kamu.')
               else ...[
-                _LatestPickup(
-                  record: history.first,
-                  officer: controller.schedule.officer,
-                ),
+                _LatestPickup(record: history.first),
                 for (final record in history.skip(1)) _HistoryRow(record),
               ],
               const SizedBox(height: 20),
@@ -50,10 +47,9 @@ class HistoryPage extends StatelessWidget {
 }
 
 class _LatestPickup extends StatelessWidget {
-  const _LatestPickup({required this.record, required this.officer});
+  const _LatestPickup({required this.record});
 
   final PickupRecord record;
-  final String officer;
 
   @override
   Widget build(BuildContext context) {
@@ -68,14 +64,18 @@ class _LatestPickup extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (record.isDone)
-            SizedBox(
-              height: 170,
-              child: ClipRect(
-                child: Illustration.pickupProof.image(
-                  fit: BoxFit.cover,
-                  label: 'Foto bukti: kantong sampah di depan pagar',
-                ),
+          if (record.photoUrl case final url?)
+            Image.network(
+              url,
+              // Alamat foto berganti tiap data dimuat ulang. Foto lama tetap
+              // tampil sampai yang baru siap.
+              gaplessPlayback: true,
+              height: 220,
+              fit: BoxFit.cover,
+              semanticLabel: 'Foto bukti pengangkutan',
+              errorBuilder: (_, _, _) => const Padding(
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: Text('Foto belum bisa dibuka.'),
               ),
             ),
           Padding(
@@ -84,10 +84,7 @@ class _LatestPickup extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(formatDayDate(record.time), style: text.titleMedium),
-                Text(
-                  record.problem ??
-                      'Diangkut ${formatTime(record.time)} oleh $officer',
-                ),
+                Text(record.problem ?? 'Diangkut ${formatTime(record.time)}'),
               ],
             ),
           ),

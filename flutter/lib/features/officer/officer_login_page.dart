@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
@@ -37,11 +36,7 @@ class OfficerLoginPage extends StatelessWidget {
                 padding: const EdgeInsets.all(24),
                 child: PhoneLoginForm(
                   submitLabel: 'Mulai kerja',
-                  onSignedIn: () => Navigator.pushNamedAndRemoveUntil(
-                    context,
-                    AppRoutes.officerRoute,
-                    (_) => false,
-                  ),
+                  allowNewAccount: false,
                   phoneFooter: [
                     Text(
                       'Pakai nomor yang sudah didaftarkan pengurus.',

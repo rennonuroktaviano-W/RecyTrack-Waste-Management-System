@@ -9,8 +9,10 @@ import '../features/officer/officer_profile_page.dart';
 import '../features/officer/officer_route_page.dart';
 import '../features/profile/profile_page.dart';
 import 'home_shell.dart';
+import 'start_page.dart';
 
 abstract final class AppRoutes {
+  static const start = '/';
   static const login = '/masuk';
   static const register = '/daftar';
   static const home = '/beranda';
@@ -22,6 +24,7 @@ abstract final class AppRoutes {
   static const officerProfile = '/petugas/profil';
 
   static final Map<String, WidgetBuilder> builders = {
+    start: (_) => const StartPage(),
     login: (_) => const LoginPage(),
     register: (_) => const RegisterPage(),
     home: (_) => const HomeShell(),

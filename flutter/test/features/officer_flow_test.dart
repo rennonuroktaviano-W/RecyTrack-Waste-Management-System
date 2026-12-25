@@ -4,9 +4,12 @@ import 'package:recytrack/app/app.dart';
 import 'package:recytrack/app/theme.dart';
 import 'package:recytrack/features/officer/officer_controller.dart';
 import 'package:recytrack/services/sample_officer_repository.dart';
-import 'package:recytrack/services/sample_resident_repository.dart';
+import 'package:recytrack/services/auth_service.dart';
 import 'package:recytrack/shared/models/officer_models.dart';
 import 'package:recytrack/shared/resident_controller.dart';
+
+import '../support/fake_auth_service.dart';
+import '../support/fake_resident_repository.dart';
 
 void main() {
   DateTime now() => DateTime(2026, 12, 28, 8);
@@ -56,8 +59,9 @@ void main() {
     await tester.pumpWidget(
       RecyTrackApp(
         theme: AppTheme.offline(),
+        auth: FakeAuthService(role: UserRole.officer),
         controller: ResidentController(
-          repository: SampleResidentRepository(now: now),
+          repository: FakeResidentRepository(),
           now: now,
         ),
         officer: newController(),

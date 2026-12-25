@@ -6,10 +6,10 @@ Layanan angkut sampah rumah tangga. Warga mendaftarkan titik rumah dan membayar 
 
 | Bagian | Teknologi | Status |
 |---|---|---|
-| Aplikasi Warga | Flutter | Semua layar sudah ada, memakai data contoh |
+| Aplikasi Warga | Flutter | Tersambung ke Supabase |
 | Aplikasi Petugas | Flutter | Semua layar sudah ada, memakai data contoh |
 | Web Admin | Next.js | Tersambung ke Supabase |
-| Backend dan database | Supabase | [Tabel dan hak akses](docs/database/README.md) sudah terpasang, baru Web Admin yang tersambung |
+| Backend dan database | Supabase | [Tabel dan hak akses](docs/database/README.md) sudah terpasang, Web Admin dan Warga tersambung |
 
 ## Struktur
 
@@ -19,7 +19,7 @@ flutter/   Aplikasi Warga dan Petugas
 docs/      Dokumentasi
 ```
 
-Aplikasi Warga dan Petugas masih memakai data contoh, jadi belum terhubung dengan Web Admin.
+Aplikasi Petugas masih memakai data contoh.
 
 ## Menjalankan Web Admin
 
@@ -42,7 +42,7 @@ Butuh Flutter 3.47 atau lebih baru dan Android SDK.
 ```bash
 cd flutter
 flutter pub get
-flutter run
+flutter run --dart-define-from-file=config.json
 ```
 
 Panduan lebih lengkap ada di [flutter/README.md](flutter/README.md). Riwayat pekerjaan ada di [DEVELOPMENT_ACTIVITY_LOG.md](DEVELOPMENT_ACTIVITY_LOG.md).

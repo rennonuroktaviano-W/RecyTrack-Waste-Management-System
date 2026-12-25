@@ -1,25 +1,14 @@
 import 'package:flutter/foundation.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../services/resident_repository.dart';
 import 'models/resident_models.dart';
 
 enum HomeTab { home, billing, history, chat }
 
-enum Reminder {
-  pickup('Malam sebelum pengangkutan'),
-  billing('Iuran jatuh tempo'),
-  done('Sampah selesai diangkut');
-
-  const Reminder(this.label);
-
-  final String label;
-}
-
 /// Seluruh state aplikasi Warga, terpisah dari tampilan.
 class ResidentController extends ChangeNotifier {
-  ResidentController({required this.repository, required this.now}) {
-    _load();
-  }
+  ResidentController({required this.repository, required this.now});
 
   final ResidentRepository repository;
   final DateTime Function() now;
@@ -27,33 +16,47 @@ class ResidentController extends ChangeNotifier {
   static const planOptions = [1, 4, 12];
   static const reportDraft = 'Halo Admin, sampah di rumah saya belum diangkut.';
 
-  late Resident resident;
-  late PickupSchedule schedule;
-  late List<PickupRecord> history;
-  late List<ChatMessage> messages;
-  late List<Notice> notices;
+  ResidentData? _data;
+  HomeTab tab = HomeTab.home;
+  int planWeeks = 1;
+  String chatDraft = '';
+  bool isBusy = false;
 
-  late HomeTab tab;
-  late bool pinSaved;
-  late int planWeeks;
-  late PaymentMethod method;
-  late BillStatus billStatus;
-  late String chatDraft;
-  late Set<Reminder> reminders;
+  bool get hasHome => _data != null;
 
-  void _load() {
-    resident = repository.loadResident();
-    schedule = repository.loadSchedule();
-    history = repository.loadHistory();
-    messages = repository.loadMessages();
-    notices = repository.loadNotices();
+  /// Hanya boleh dibaca setelah [hasHome] bernilai true.
+  ResidentData get data => _data!;
+
+  Resident get resident => data.resident;
+  PickupSchedule? get schedule => data.schedule;
+
+  /// Memulai sesi baru setelah masuk.
+  Future<void> start() async {
+    _data = await repository.load();
     tab = HomeTab.home;
-    pinSaved = false;
     planWeeks = 1;
-    method = PaymentMethod.qris;
-    billStatus = BillStatus.due;
     chatDraft = '';
-    reminders = Reminder.values.toSet();
+    notifyListeners();
+  }
+
+  Future<void> refresh() async {
+    _data = await repository.load() ?? _data;
+    notifyListeners();
+  }
+
+  /// Menjalankan perubahan, lalu memuat ulang datanya. Ketukan kedua diabaikan
+  /// selama yang pertama belum selesai.
+  Future<void> _change(Future<void> Function() action) async {
+    if (isBusy) return;
+    isBusy = true;
+    notifyListeners();
+    try {
+      await action();
+      _data = await repository.load();
+    } finally {
+      isBusy = false;
+      notifyListeners();
+    }
   }
 
   DateTime get today {
@@ -61,31 +64,64 @@ class ResidentController extends ChangeNotifier {
     return DateTime(time.year, time.month, time.day);
   }
 
-  DateTime get nextPickup => schedule.nextPickup(now());
+  bool get _isTodayHandled {
+    final last = data.history.firstOrNull?.time;
+    return last != null && DateTime(last.year, last.month, last.day) == today;
+  }
 
-  int get daysUntilPickup => DateTime.utc(
-    nextPickup.year,
-    nextPickup.month,
-    nextPickup.day,
-  ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
+  DateTime? get nextPickup =>
+      schedule?.nextPickup(now(), isTodayHandled: _isTodayHandled);
+
+  int? get daysUntilPickup {
+    final next = nextPickup;
+    if (next == null) return null;
+    return DateTime.utc(
+      next.year,
+      next.month,
+      next.day,
+    ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
+  }
 
   List<DateTime> get upcomingWeek => [
     for (var i = 0; i < 7; i++)
       DateTime(today.year, today.month, today.day + i),
   ];
 
-  /// Iuran jatuh tempo setiap hari Minggu.
-  DateTime get dueDate =>
-      DateTime(today.year, today.month, today.day + 7 - today.weekday);
+  List<Bill> _billsWith(BillStatus status) => [
+    for (final bill in data.bills)
+      if (bill.status == status) bill,
+  ];
 
-  DateTime get paidUntil =>
-      DateTime(dueDate.year, dueDate.month, dueDate.day + 7 * planWeeks);
+  List<Bill> get dueBills => _billsWith(BillStatus.due);
 
-  int priceFor(int weeks) => repository.weeklyFee * weeks;
+  static int _sum(Iterable<Bill> bills) =>
+      bills.fold(0, (total, bill) => total + bill.amount);
+
+  int get dueAmount => _sum(dueBills);
+  int get waitingAmount => _sum(_billsWith(BillStatus.waitingConfirmation));
+
+  BillStatus get billStatus {
+    if (waitingAmount > 0) return BillStatus.waitingConfirmation;
+    if (dueBills.isNotEmpty) return BillStatus.due;
+    return data.bills.isEmpty ? BillStatus.none : BillStatus.paid;
+  }
+
+  bool get canPay =>
+      resident.isVerified &&
+      data.weeklyFee != null &&
+      billStatus != BillStatus.waitingConfirmation;
+
+  DateTime get paidUntil => _billsWith(BillStatus.paid).last.dueDate;
+
+  /// Sama seperti di database: tagihan terlama dulu, sisanya minggu berikutnya.
+  int priceFor(int weeks) {
+    final due = dueBills.take(weeks);
+    return _sum(due) + (weeks - due.length) * data.weeklyFee!;
+  }
 
   int get total => priceFor(planWeeks);
 
-  int get unreadCount => notices.where((notice) => !notice.isRead).length;
+  int get unreadCount => data.notices.where((notice) => !notice.isRead).length;
 
   void openTab(HomeTab value) {
     tab = value;
@@ -97,38 +133,24 @@ class ResidentController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void selectMethod(PaymentMethod value) {
-    method = value;
-    notifyListeners();
-  }
+  Future<void> payCash() =>
+      _change(() => repository.requestCashPayment(planWeeks));
 
-  void pay() {
-    if (billStatus != BillStatus.due) return;
-    billStatus = method == PaymentMethod.cash
-        ? BillStatus.waitingConfirmation
-        : BillStatus.paid;
-    notifyListeners();
-  }
-
-  void saveHome({
+  Future<void> saveHome({
     required String name,
     required String address,
     required String landmark,
-    required HomePin pin,
-  }) {
-    final trimmed = name.trim();
-    resident = Resident(
-      name: trimmed,
-      greeting: trimmed == resident.name
-          ? resident.greeting
-          : trimmed.split(' ').first,
-      address: address.trim(),
-      landmark: landmark.trim(),
-      pin: pin,
+    required LatLng point,
+  }) async {
+    await _change(
+      () => repository.saveHome(
+        name: name.trim(),
+        address: address.trim(),
+        landmark: landmark.trim(),
+        point: point,
+      ),
     );
-    pinSaved = true;
-    tab = HomeTab.home;
-    notifyListeners();
+    openTab(HomeTab.home);
   }
 
   void reportMissedPickup() {
@@ -136,42 +158,29 @@ class ResidentController extends ChangeNotifier {
     openTab(HomeTab.chat);
   }
 
-  void sendMessage(String text) {
-    final trimmed = text.trim();
-    if (trimmed.isEmpty) return;
-    messages = [...messages, ChatMessage(text: trimmed, fromResident: true)];
-    chatDraft = '';
-    notifyListeners();
-  }
+  Future<void> sendMessage(String text) =>
+      _change(() => repository.sendMessage(text.trim()));
 
-  void openNotice(Notice notice) {
-    notices = [
-      for (final item in notices)
-        identical(item, notice) ? item.markRead() : item,
-    ];
+  Future<void> openNotice(Notice notice) async {
     openTab(switch (notice.target) {
-      NoticeTarget.home => HomeTab.home,
       NoticeTarget.billing => HomeTab.billing,
       NoticeTarget.chat => HomeTab.chat,
       NoticeTarget.history => HomeTab.history,
     });
+    if (notice.isRead) return;
+    await _change(() => repository.markNoticesRead([notice.id]));
   }
 
-  void markAllRead() {
-    notices = [for (final notice in notices) notice.markRead()];
-    notifyListeners();
-  }
+  Future<void> markAllRead() => _change(
+    () => repository.markNoticesRead([
+      for (final notice in data.notices)
+        if (!notice.isRead) notice.id,
+    ]),
+  );
 
-  void toggleReminder(Reminder reminder) {
-    reminders = reminders.contains(reminder)
-        ? reminders.difference({reminder})
-        : {...reminders, reminder};
-    notifyListeners();
-  }
+  bool isReminderOn(Reminder reminder) =>
+      !data.mutedReminders.contains(reminder);
 
-  /// Keluar mengembalikan data contoh ke keadaan awal.
-  void signOut() {
-    _load();
-    notifyListeners();
-  }
+  Future<void> setReminder(Reminder reminder, {required bool enabled}) =>
+      _change(() => repository.setReminder(reminder, enabled: enabled));
 }

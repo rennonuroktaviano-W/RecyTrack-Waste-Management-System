@@ -25,7 +25,7 @@ class HomePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 18,
             children: [
-              if (controller.pinSaved) const _PinSavedBanner(),
+              if (!controller.resident.isVerified) const _WaitingBanner(),
               _BillCard(controller: controller),
               OutlinedButton.icon(
                 onPressed: controller.reportMissedPickup,
@@ -48,6 +48,7 @@ class _PickupHeader extends StatelessWidget {
   String get _countdown => switch (controller.daysUntilPickup) {
     0 => 'Hari\nini',
     1 => 'Besok',
+    null => 'Belum\nada jadwal',
     final days => '$days hari\nlagi',
   };
 
@@ -55,7 +56,7 @@ class _PickupHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final schedule = controller.schedule;
-    String hour(int value) => '${value.toString().padLeft(2, '0')}.00';
+    final nextPickup = controller.nextPickup;
     return ColorHeader(
       color: AppColors.yellow,
       child: Column(
@@ -70,7 +71,7 @@ class _PickupHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Halo, ${controller.resident.greeting}',
+                      'Halo, ${controller.resident.firstName}',
                       style: text.headlineMedium,
                     ),
                     Text(controller.resident.address, style: text.titleSmall),
@@ -113,28 +114,32 @@ class _PickupHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Text(
-            '${formatDayDate(controller.nextPickup)}, '
-            'pukul ${hour(schedule.startHour)}–${hour(schedule.endHour)}',
-            style: text.titleMedium!.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            spacing: 5,
-            children: [
-              for (final day in controller.upcomingWeek)
-                Expanded(
-                  child: _DayChip(
-                    day: day,
-                    isPickup: schedule.isPickupDay(day),
+          if (schedule == null || nextPickup == null)
+            const Text('Jadwal muncul setelah admin memeriksa rumah kamu.')
+          else ...[
+            Text(
+              '${formatDayDate(nextPickup)}, '
+              'pukul ${formatClock(schedule.start)}–${formatClock(schedule.end)}',
+              style: text.titleMedium!.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              spacing: 5,
+              children: [
+                for (final day in controller.upcomingWeek)
+                  Expanded(
+                    child: _DayChip(
+                      day: day,
+                      isPickup: schedule.isPickupDay(day),
+                    ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            'Taruh sampah di depan pagar sebelum ${hour(schedule.startHour)}.',
-          ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'Taruh sampah di depan pagar sebelum ${formatClock(schedule.start)}.',
+            ),
+          ],
         ],
       ),
     );
@@ -187,8 +192,8 @@ class _DayChip extends StatelessWidget {
   }
 }
 
-class _PinSavedBanner extends StatelessWidget {
-  const _PinSavedBanner();
+class _WaitingBanner extends StatelessWidget {
+  const _WaitingBanner();
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -200,7 +205,7 @@ class _PinSavedBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       child: const Text(
-        'Titik rumah tersimpan. Admin akan memverifikasi.',
+        'Titik rumah tersimpan. Menunggu dicek admin.',
         style: TextStyle(fontWeight: FontWeight.w700),
       ),
     ),
@@ -216,10 +221,17 @@ class _BillCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final (tag, tagColor, note) = switch (controller.billStatus) {
+      BillStatus.none => (
+        'Belum ada',
+        Colors.white,
+        'Iuran dimulai setelah rumah kamu dicek admin.',
+      ),
       BillStatus.due => (
         'Belum dibayar',
         AppColors.orange,
-        'Jatuh tempo ${formatDayDate(controller.dueDate)}.',
+        controller.dueBills.length == 1
+            ? 'Jatuh tempo ${formatDayDate(controller.dueBills.first.dueDate)}.'
+            : '${controller.dueBills.length} minggu belum dibayar.',
       ),
       BillStatus.waitingConfirmation => (
         'Menunggu',
@@ -231,6 +243,11 @@ class _BillCard extends StatelessWidget {
         AppColors.green,
         'Lunas sampai ${formatDate(controller.paidUntil)}.',
       ),
+    };
+    final amount = switch (controller.billStatus) {
+      BillStatus.due => controller.dueAmount,
+      BillStatus.waitingConfirmation => controller.waitingAmount,
+      BillStatus.none || BillStatus.paid => controller.data.weeklyFee,
     };
     return Container(
       padding: const EdgeInsets.all(18),
@@ -264,10 +281,11 @@ class _BillCard extends StatelessWidget {
               ),
             ],
           ),
-          Text(formatRupiah(controller.priceFor(1)), style: text.headlineLarge),
+          if (amount != null)
+            Text(formatRupiah(amount), style: text.headlineLarge),
           const SizedBox(height: 6),
           Text(note),
-          if (controller.billStatus == BillStatus.due) ...[
+          if (controller.billStatus == BillStatus.due && controller.canPay) ...[
             const SizedBox(height: 14),
             FilledButton(
               onPressed: () => controller.openTab(HomeTab.billing),

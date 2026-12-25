@@ -4,6 +4,7 @@ import '../../app/theme.dart';
 import '../../core/resident_scope.dart';
 import '../../shared/models/resident_models.dart';
 import '../../shared/resident_controller.dart';
+import '../../shared/run_action.dart';
 import '../../shared/widgets/color_header.dart';
 
 class ChatPage extends StatefulWidget {
@@ -39,25 +40,28 @@ class _ChatPageState extends State<ChatPage> {
     _input.text = draft;
   }
 
-  void _send() {
-    _controller.sendMessage(_input.text);
-    _input.clear();
+  Future<void> _send() async {
+    final message = _input.text;
+    if (message.trim().isEmpty) return;
+    final sent = await runAction(
+      context,
+      () => _controller.sendMessage(message),
+    );
+    if (sent && mounted) _input.clear();
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final messages = ResidentScope.of(context).messages;
+    final controller = ResidentScope.of(context);
+    final messages = controller.data.messages;
     return Column(
       children: [
         ColorHeader(
           color: AppColors.pink,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Admin RT 04', style: text.headlineMedium),
-              Text('Dibalas jam 07.00–17.00', style: text.titleSmall),
-            ],
+          child: Text(
+            ['Admin', ?controller.data.area].join(' '),
+            style: text.headlineMedium,
           ),
         ),
         Expanded(
@@ -81,11 +85,15 @@ class _ChatPageState extends State<ChatPage> {
                   controller: _input,
                   minLines: 1,
                   maxLines: 3,
-                  decoration: const InputDecoration(hintText: 'Tulis pesan'),
+                  maxLength: 2000,
+                  decoration: const InputDecoration(
+                    hintText: 'Tulis pesan',
+                    counterText: '',
+                  ),
                 ),
               ),
               IconButton.filled(
-                onPressed: _send,
+                onPressed: controller.isBusy ? null : _send,
                 tooltip: 'Kirim',
                 icon: const Icon(Icons.arrow_forward),
                 style: IconButton.styleFrom(

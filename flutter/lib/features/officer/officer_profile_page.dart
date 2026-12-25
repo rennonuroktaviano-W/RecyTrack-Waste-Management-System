@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../app/routes.dart';
 import '../../app/theme.dart';
+import '../../core/auth_scope.dart';
+import '../../shared/run_action.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
 import 'officer_controller.dart';
@@ -9,6 +11,12 @@ import 'officer_scope.dart';
 
 class OfficerProfilePage extends StatelessWidget {
   const OfficerProfilePage({super.key});
+
+  Future<void> _signOut(BuildContext context) async {
+    final auth = AuthScope.read(context);
+    if (!await runAction(context, auth.signOut) || !context.mounted) return;
+    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (_) => false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,14 +102,7 @@ class OfficerProfilePage extends StatelessWidget {
                     foregroundColor: AppColors.danger,
                     side: const BorderSide(color: AppColors.danger),
                   ),
-                  onPressed: () {
-                    Navigator.pushNamedAndRemoveUntil(
-                      context,
-                      AppRoutes.login,
-                      (_) => false,
-                    );
-                    controller.signOut();
-                  },
+                  onPressed: () => _signOut(context),
                   icon: const Icon(Icons.logout),
                   label: const Text('Keluar'),
                 ),

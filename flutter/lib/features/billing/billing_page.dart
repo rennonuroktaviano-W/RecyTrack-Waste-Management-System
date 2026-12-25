@@ -5,6 +5,7 @@ import '../../core/formatters.dart';
 import '../../core/resident_scope.dart';
 import '../../shared/models/resident_models.dart';
 import '../../shared/resident_controller.dart';
+import '../../shared/run_action.dart';
 import '../../shared/widgets/color_header.dart';
 import '../../shared/widgets/illustration.dart';
 
@@ -24,9 +25,15 @@ class BillingPage extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-          child: controller.billStatus == BillStatus.due
-              ? _PaymentForm(controller: controller)
-              : _PaymentResult(controller: controller),
+          child: switch (controller.billStatus) {
+            BillStatus.waitingConfirmation ||
+            BillStatus.paid => _PaymentResult(controller: controller),
+            BillStatus.none || BillStatus.due when controller.canPay =>
+              _PaymentForm(controller: controller),
+            BillStatus.none || BillStatus.due => const Text(
+              'Iuran bisa dibayar setelah rumah kamu dicek admin.',
+            ),
+          },
         ),
       ],
     );
@@ -55,15 +62,6 @@ class _PaymentForm extends StatelessWidget {
             onTap: () => controller.selectPlan(weeks),
           ),
         const SizedBox(height: 6),
-        Text('Bayar lewat', style: text.titleMedium),
-        for (final method in PaymentMethod.values)
-          _OptionTile(
-            title: method.label,
-            subtitle: method.description,
-            selected: controller.method == method,
-            onTap: () => controller.selectMethod(method),
-          ),
-        const SizedBox(height: 6),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -72,9 +70,15 @@ class _PaymentForm extends StatelessWidget {
             Text(total, style: text.headlineLarge),
           ],
         ),
-        FilledButton(onPressed: controller.pay, child: Text('Bayar $total')),
+        FilledButton(
+          onPressed: controller.isBusy
+              ? null
+              : () => runAction(context, controller.payCash),
+          child: Text('Bayar tunai $total'),
+        ),
         Text(
-          'Mode contoh: tidak ada uang yang ditarik.',
+          'Bayar langsung ke pengurus RT. '
+          'QRIS dan transfer belum tersedia.',
           textAlign: TextAlign.center,
           style: text.bodyMedium!.copyWith(color: AppColors.muted),
         ),
@@ -88,13 +92,11 @@ class _OptionTile extends StatelessWidget {
     required this.title,
     required this.selected,
     required this.onTap,
-    this.subtitle,
-    this.trailing,
+    required this.trailing,
   });
 
   final String title;
-  final String? subtitle;
-  final String? trailing;
+  final String trailing;
   final bool selected;
   final VoidCallback onTap;
 
@@ -133,12 +135,10 @@ class _OptionTile extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (subtitle != null) Text(subtitle!),
                       ],
                     ),
                   ),
-                  if (trailing != null)
-                    Text(trailing!, style: text.titleMedium),
+                  Text(trailing, style: text.titleMedium),
                 ],
               ),
             ),
@@ -157,7 +157,7 @@ class _PaymentResult extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final total = formatRupiah(controller.total);
+    final total = formatRupiah(controller.waitingAmount);
     final isPaid = controller.billStatus == BillStatus.paid;
     return Column(
       spacing: 14,
@@ -171,8 +171,7 @@ class _PaymentResult extends StatelessWidget {
         ),
         Text(
           isPaid
-              ? 'Pembayaran $total diterima. '
-                    'Berlaku sampai ${formatDate(controller.paidUntil)}.'
+              ? 'Berlaku sampai ${formatDate(controller.paidUntil)}.'
               : 'Serahkan $total ke pengurus RT. '
                     'Status berubah setelah dikonfirmasi.',
           textAlign: TextAlign.center,

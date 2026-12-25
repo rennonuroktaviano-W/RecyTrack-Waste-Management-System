@@ -1,15 +1,18 @@
 # RecyTrack Mobile
 
-Aplikasi Flutter untuk Warga dan Petugas. Semua datanya masih contoh: login, pembayaran, peta, dan pesan belum terhubung ke layanan mana pun.
+Aplikasi Flutter untuk Warga dan Petugas. Warga sudah tersambung ke Supabase, sedangkan rute Petugas masih data contoh.
 
 ## Menjalankan
 
+1. Salin `config.example.json` menjadi `config.json`, lalu isi alamat dan publishable key dari Supabase.
+2. Jalankan:
+
 ```bash
 flutter pub get
-flutter run
+flutter run --dart-define-from-file=config.json
 ```
 
-Untuk masuk, isi nomor yang diawali `08` lalu 6 angka apa saja sebagai kode. Petugas masuk lewat tombol "Masuk sebagai petugas", lalu mengisi nomor dan kode dengan cara yang sama.
+Login memakai kode WhatsApp, jadi penyedia SMS harus aktif di Supabase. Untuk percobaan, isi nomor dan kode tetap di **Authentication > Sign In / Providers > Phone > Test phone numbers**. Setelah masuk, aplikasi membuka layar Warga atau Petugas sesuai peran akunnya.
 
 ## Struktur
 
@@ -22,12 +25,15 @@ lib/shared/     Model, controller, dan widget bersama
 assets/         Ilustrasi SVG
 ```
 
-State dikelola `ResidentController` (`ChangeNotifier`), terpisah dari tampilan. Untuk menyambungkan API, buat implementasi baru dari `ResidentRepository`, lalu ganti `SampleResidentRepository` di `lib/main.dart`. Untuk Petugas polanya sama: `OfficerController` dan `OfficerRepository`.
+State Warga dikelola `ResidentController` (`ChangeNotifier`), terpisah dari tampilan. Datanya diambil lewat `ResidentRepository`; tes memakai tiruannya di `test/support/`. Data dimuat ulang setiap 20 detik dan saat aplikasi dibuka lagi.
 
 ## Dependency
 
 - `flutter_svg`: ilustrasi truk dan tong sampah.
 - `google_fonts`: Baloo 2 dan Plus Jakarta Sans. Font diunduh saat aplikasi pertama kali dibuka, jadi perlu internet.
+- `supabase_flutter`: login dan data.
+- `flutter_map` dan `latlong2`: peta OpenStreetMap.
+- `geolocator`: tombol "Pakai lokasi saya sekarang".
 
 ## Pemeriksaan
 

@@ -23,3 +23,7 @@ String formatDayDate(DateTime date) => '${dayName(date)}, ${formatDate(date)}';
 String formatTime(DateTime date) =>
     '${date.hour.toString().padLeft(2, '0')}.'
     '${date.minute.toString().padLeft(2, '0')}';
+
+/// Jam dari [timeOfDay], dihitung dari tengah malam.
+String formatClock(Duration timeOfDay) =>
+    formatTime(DateTime(2000).add(timeOfDay));
