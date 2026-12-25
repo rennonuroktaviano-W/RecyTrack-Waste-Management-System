@@ -1,0 +1,25 @@
+const _days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+const _months = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', //
+  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+];
+
+String formatRupiah(int amount) {
+  final digits = amount.toString().replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+$)'),
+    (_) => '.',
+  );
+  return 'Rp$digits';
+}
+
+String dayName(DateTime date) => _days[date.weekday - 1];
+
+String shortDayName(DateTime date) => dayName(date).substring(0, 3);
+
+String formatDate(DateTime date) => '${date.day} ${_months[date.month - 1]}';
+
+String formatDayDate(DateTime date) => '${dayName(date)}, ${formatDate(date)}';
+
+String formatTime(DateTime date) =>
+    '${date.hour.toString().padLeft(2, '0')}.'
+    '${date.minute.toString().padLeft(2, '0')}';
