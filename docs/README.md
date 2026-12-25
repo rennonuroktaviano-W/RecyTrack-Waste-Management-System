@@ -21,7 +21,11 @@
 - Versi pertama dikelola RT/RW atau perumahan.
 - Iuran Rp10.000 per minggu, jatuh tempo setiap hari Minggu.
 
+## Database
+
+Supabase. Rancangan tabel dan hak akses ada di [database/README.md](database/README.md).
+
 ## Belum ditentukan
 
-- Backend, database, dan penyedia peta.
+- Penyedia peta.
 - Penyedia pembayaran dan pengiriman kode WhatsApp.

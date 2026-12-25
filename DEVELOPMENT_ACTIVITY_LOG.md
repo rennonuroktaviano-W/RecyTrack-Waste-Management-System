@@ -119,3 +119,36 @@
 - Menambahkan Web Admin di Next.js dengan data contoh
 
 ---
+
+### Project: RecyTrack
+**Modul/Halaman:** Rancangan database Supabase
+
+**Ringkasan:** Merancang tabel dan hak akses. Belum ada project Supabase dan aplikasi belum disambungkan.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan dokumen rancangan database dan hak akses
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- [x] Merancang 10 tabel, aturan data, dan penyimpanan foto bukti dalam berkas SQL
+- [x] Merancang hak akses warga, petugas, dan admin
+- [x] Menguji 99 pengecekan hak akses di PostgreSQL sementara; belum diuji di Supabase
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan rancangan database dan hak akses Supabase
+
+---
