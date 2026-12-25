@@ -114,6 +114,10 @@ class _LoginPageState extends State<LoginPage> {
       onPressed: () => Navigator.pushNamed(context, AppRoutes.register),
       child: const Text('Belum punya akun? Daftar'),
     ),
+    TextButton(
+      onPressed: () => Navigator.pushNamed(context, AppRoutes.officerLogin),
+      child: const Text('Masuk sebagai petugas'),
+    ),
   ];
 
   List<Widget> _codeForm(TextTheme text) => [

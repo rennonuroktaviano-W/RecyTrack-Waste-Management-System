@@ -35,7 +35,9 @@ class NeighborhoodMap extends StatelessWidget {
               clipBehavior: Clip.hardEdge,
               children: [
                 Positioned.fill(
-                  child: ClipRect(child: CustomPaint(painter: _MapPainter())),
+                  child: ClipRect(
+                    child: CustomPaint(painter: const NeighborhoodPainter()),
+                  ),
                 ),
                 Positioned(
                   left: pin.x * size.width - _pinSize / 2,
@@ -88,7 +90,16 @@ class _Pin extends StatelessWidget {
   );
 }
 
-class _MapPainter extends CustomPainter {
+class NeighborhoodPainter extends CustomPainter {
+  const NeighborhoodPainter({
+    this.verticalRoads = const [0.18, 0.64],
+    this.firstRoadY = 90,
+  });
+
+  /// Posisi jalan tegak sebagai pecahan lebar peta.
+  final List<double> verticalRoads;
+  final double firstRoadY;
+
   static const _roofs = [
     Color(0xFFFFB59E),
     Color(0xFFFFE27A),
@@ -96,21 +107,18 @@ class _MapPainter extends CustomPainter {
     Color(0xFFDDBBFF),
   ];
   static const _roadWidth = 18.0;
-  static const _blockHeight = 130.0;
+  static const blockHeight = 130.0;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = const Color(0xFFBFF3CF),
-    );
-    final roadsX = [size.width * 0.18, size.width * 0.64];
+    canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.mapGround);
+    final roadsX = [for (final road in verticalRoads) size.width * road];
     final roof = Paint();
     final tree = Paint()..color = const Color(0xFF3CCB82);
     var index = 0;
     bool nearRoad(double x) => roadsX.any((road) => (x - road).abs() < 24);
 
-    for (var y = 90.0; y < size.height + _blockHeight; y += _blockHeight) {
+    for (var y = firstRoadY; y < size.height + blockHeight; y += blockHeight) {
       for (var x = 18.0; x < size.width; x += 34) {
         if (nearRoad(x)) continue;
         for (final top in [y - 42, y + 16]) {
@@ -120,7 +128,7 @@ class _MapPainter extends CustomPainter {
       }
       for (var x = 24.0; x < size.width; x += 46) {
         if (nearRoad(x)) continue;
-        canvas.drawCircle(Offset(x, y + _blockHeight / 2), 7, tree);
+        canvas.drawCircle(Offset(x, y + blockHeight / 2), 7, tree);
       }
     }
     final road = Paint()
@@ -129,11 +137,13 @@ class _MapPainter extends CustomPainter {
     for (final x in roadsX) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), road);
     }
-    for (var y = 90.0; y < size.height; y += _blockHeight) {
+    for (var y = firstRoadY; y < size.height; y += blockHeight) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), road);
     }
   }
 
   @override
-  bool shouldRepaint(_MapPainter oldDelegate) => false;
+  bool shouldRepaint(NeighborhoodPainter oldDelegate) =>
+      oldDelegate.verticalRoads != verticalRoads ||
+      oldDelegate.firstRoadY != firstRoadY;
 }

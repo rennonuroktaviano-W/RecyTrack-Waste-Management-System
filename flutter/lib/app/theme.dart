@@ -16,6 +16,7 @@ abstract final class AppColors {
   static const palePink = Color(0xFFFFE0EF);
   static const orange = Color(0xFFFF8A1F);
   static const success = Color(0xFF007A43);
+  static const mapGround = Color(0xFFBFF3CF);
   static const danger = Color(0xFFD01240);
 }
 

@@ -1,6 +1,6 @@
 # RecyTrack Mobile
 
-Aplikasi Flutter untuk Warga. Semua datanya masih contoh: login, pembayaran, peta, dan pesan belum terhubung ke layanan mana pun.
+Aplikasi Flutter untuk Warga dan Petugas. Semua datanya masih contoh: login, pembayaran, peta, dan pesan belum terhubung ke layanan mana pun.
 
 ## Menjalankan
 
@@ -9,20 +9,20 @@ flutter pub get
 flutter run
 ```
 
-Untuk masuk, isi nomor yang diawali `08` lalu 6 angka apa saja sebagai kode.
+Untuk masuk, isi nomor yang diawali `08` lalu 6 angka apa saja sebagai kode. Petugas masuk lewat tombol "Masuk sebagai petugas", lalu isi ID dan 6 angka apa saja sebagai PIN.
 
 ## Struktur
 
 ```text
 lib/app/        Tema, rute, dan navigasi bawah
 lib/core/       Format tanggal dan rupiah, validasi, akses state
-lib/features/   Satu folder per layar
+lib/features/   Satu folder per layar, layar petugas ada di officer/
 lib/services/   Sumber data
 lib/shared/     Model, controller, dan widget bersama
 assets/         Ilustrasi SVG
 ```
 
-State dikelola `ResidentController` (`ChangeNotifier`), terpisah dari tampilan. Untuk menyambungkan API, buat implementasi baru dari `ResidentRepository`, lalu ganti `SampleResidentRepository` di `lib/main.dart`.
+State dikelola `ResidentController` (`ChangeNotifier`), terpisah dari tampilan. Untuk menyambungkan API, buat implementasi baru dari `ResidentRepository`, lalu ganti `SampleResidentRepository` di `lib/main.dart`. Untuk Petugas polanya sama: `OfficerController` dan `OfficerRepository`.
 
 ## Dependency
 

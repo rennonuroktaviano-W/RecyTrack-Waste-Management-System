@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recytrack/app/app.dart';
 import 'package:recytrack/app/theme.dart';
+import 'package:recytrack/features/officer/officer_controller.dart';
+import 'package:recytrack/services/sample_officer_repository.dart';
 import 'package:recytrack/services/sample_resident_repository.dart';
 import 'package:recytrack/shared/resident_controller.dart';
 
@@ -24,6 +26,10 @@ void main() {
         theme: AppTheme.offline(),
         controller: ResidentController(
           repository: SampleResidentRepository(now: now),
+          now: now,
+        ),
+        officer: OfficerController(
+          repository: const SampleOfficerRepository(),
           now: now,
         ),
       ),

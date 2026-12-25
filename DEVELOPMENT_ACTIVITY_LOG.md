@@ -48,3 +48,40 @@
 - Menambahkan tes aplikasi Warga dan catatan pengembangan
 
 ---
+
+### Project: RecyTrack
+**Modul/Halaman:** Aplikasi Petugas (Flutter)
+
+**Ringkasan:** Membangun semua layar Petugas dengan data contoh.
+
+#### Fixed
+- [x] Memperbaiki panel rute yang terpotong di layar HP kecil
+
+#### Add
+- [x] Menambahkan halaman masuk petugas
+- [x] Menambahkan peta rute dan daftar 12 rumah
+- [x] Menambahkan langkah foto bukti contoh dan lapor masalah
+- [x] Menambahkan halaman notifikasi dan profil petugas
+- [x] Menambahkan 6 tes Petugas, total 25 tes Flutter
+
+#### UI Update
+- [x] Menerapkan tampilan petugas dari prototype
+- [x] Menambahkan tombol masuk petugas di halaman masuk Warga
+
+#### Logic Update
+- [x] Memilih rumah berikutnya otomatis setelah rumah ditangani
+- [x] Mengizinkan rumah bermasalah diangkut ulang
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menyiapkan `OfficerRepository` sebagai titik sambung API
+
+**Commit terkait:**
+- Menambahkan aplikasi Petugas di Flutter dengan data contoh
+
+---
