@@ -152,3 +152,34 @@
 - Menambahkan rancangan database dan hak akses Supabase
 
 ---
+
+### Project: RecyTrack
+**Modul/Halaman:** Halaman masuk petugas (Flutter)
+
+**Ringkasan:** Mengganti ID dan PIN petugas dengan nomor HP dan kode, sama seperti warga. Kode masih contoh dan belum dikirim.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- [x] Mengubah halaman masuk petugas menjadi nomor HP dan kode
+
+#### Logic Update
+- [x] Menyatukan formulir masuk warga dan petugas
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Mengubah halaman masuk petugas menjadi nomor HP dan kode
+
+---

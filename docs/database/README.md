@@ -45,6 +45,12 @@ erDiagram
 
 Tanpa login, tidak ada data yang bisa dibaca.
 
+## Cara masuk
+
+- Warga dan petugas: kode ke nomor HP. Admin: email dan kata sandi.
+- Pengurus mendaftarkan nomor petugas dan memberi perannya lewat dashboard Supabase.
+- Saat disambungkan, layar petugas memakai `shouldCreateUser: false` agar nomor asing tidak membuat akun, lalu memeriksa peran `officer` sebelum membuka rute.
+
 ## Aturan penting
 
 - Akun baru selalu menjadi warga. Peran petugas dan admin hanya diberikan lewat dashboard Supabase.
@@ -66,6 +72,5 @@ Tanpa login, tidak ada data yang bisa dibaca.
 
 ## Keputusan yang masih terbuka
 
-1. **Cara masuk petugas.** Supabase tidak punya login ID dan PIN bawaan. Saran: pakai kode ke nomor HP seperti warga, lalu ubah layar masuk petugas.
-2. **Pengirim kode.** WhatsApp di Supabase hanya didukung lewat Twilio dan Twilio Verify. Pengirim lain perlu dihubungkan sendiri lewat Send SMS Hook.
-3. **Lingkup admin.** Rancangan ini menganggap satu pengurus: setiap admin melihat semua wilayah. Kalau tiap RT harus terpisah, hak akses admin perlu ditambah.
+1. **Pengirim kode.** WhatsApp di Supabase hanya didukung lewat Twilio dan Twilio Verify. Pengirim lain perlu dihubungkan sendiri lewat Send SMS Hook.
+2. **Lingkup admin.** Rancangan ini menganggap satu pengurus: setiap admin melihat semua wilayah. Kalau tiap RT harus terpisah, hak akses admin perlu ditambah.

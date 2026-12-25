@@ -65,10 +65,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tap(tester, find.text('Masuk sebagai petugas'));
+    await tester.enterText(find.byKey(const Key('phone')), '081200000000');
+    await tap(tester, find.text('Kirim kode'));
     await tap(tester, find.text('Mulai kerja'));
-    expect(find.text('PIN harus 6 angka.'), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('officer-id')), 'PTG-014');
-    await tester.enterText(find.byKey(const Key('officer-pin')), '123456');
+    expect(find.text('Kode harus 6 angka.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('code')), '123456');
     await tap(tester, find.text('Mulai kerja'));
   }
 

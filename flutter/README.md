@@ -9,7 +9,7 @@ flutter pub get
 flutter run
 ```
 
-Untuk masuk, isi nomor yang diawali `08` lalu 6 angka apa saja sebagai kode. Petugas masuk lewat tombol "Masuk sebagai petugas", lalu isi ID dan 6 angka apa saja sebagai PIN.
+Untuk masuk, isi nomor yang diawali `08` lalu 6 angka apa saja sebagai kode. Petugas masuk lewat tombol "Masuk sebagai petugas", lalu mengisi nomor dan kode dengan cara yang sama.
 
 ## Struktur
 
