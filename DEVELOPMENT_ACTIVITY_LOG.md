@@ -388,3 +388,36 @@
 - Menambahkan laporan bulanan dan permintaan angkut ulang
 
 ---
+
+### Project: RecyTrack
+**Modul/Halaman:** Pemasangan fitur tambahan di Supabase
+
+**Ringkasan:** Memasang fungsi angkut ulang dan laporan bulanan di project Supabase, lalu memeriksa hak aksesnya. Penjadwal harian belum dipasang.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- [x] Memasang fitur-tambahan.sql di Supabase
+- [x] Memastikan pengunjung tanpa login tidak bisa menjalankan kedua fungsi
+
+#### Integration Update
+- [x] Menguji Warga, Petugas, dan Web Admin bersama dengan tiruan Supabase lokal
+- [x] Memastikan pemeriksaan otomatis di GitHub lolos untuk web dan Flutter
+
+**Commit terkait:**
+- Mencatat pemasangan fitur tambahan di Supabase
+
+---
